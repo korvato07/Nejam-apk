@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#9e0b22">
+<title>Najm Sahel – Le Jeu du Virage</title>
+<meta name="claude:search" content="Jeu de supporters non officiel de l'Étoile Sportive du Sahel, en rouge et blanc. On y joue à un jeu de rythme de tambour de tribune, à un quiz sur l'histoire du club, à une table d'ambiance de stade avec chants originaux, foule et fumigènes, et on parcourt une frise de 1925 à aujourd'hui.">
+<style>
+:root{--red:#d0102e;--red2:#8f0a1f;--deep:#1a0508;--white:#fff;--gold:#ffc94a;--muted:#f2c9cf}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--deep);color:var(--white);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:5}
+.bg{position:fixed;inset:0;z-index:0;background:
+ repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 36px,transparent 36px 72px),
+ radial-gradient(120% 70% at 50% -10%,#b3122c 0%,#5c0614 45%,var(--deep) 80%)}
+.screen{position:fixed;inset:0;z-index:2;display:none;flex-direction:column;align-items:center;overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) 16px 24px}
+.screen.on{display:flex}
+.wrap{width:100%;max-width:480px;display:flex;flex-direction:column;gap:12px}
+h1{font-size:30px;line-height:1.05;margin:6px 0 0;text-align:center;letter-spacing:.5px;text-transform:uppercase;font-weight:900}
+h1 small{display:block;font-size:13px;letter-spacing:4px;color:var(--muted);font-weight:700;margin-top:6px}
+h2{margin:0;font-size:20px;text-transform:uppercase;letter-spacing:1px}
+.star{width:110px;height:110px;margin:8px auto 0;display:block;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))}
+.btn{appearance:none;border:0;border-radius:14px;padding:16px 18px;font-size:17px;font-weight:800;color:#fff;background:var(--red);box-shadow:0 4px 0 var(--red2),0 8px 20px rgba(0,0,0,.35);text-align:left;display:flex;align-items:center;gap:14px;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--red2)}
+.btn .ic{font-size:26px;width:34px;text-align:center}
+.btn .sub{display:block;font-size:12.5px;font-weight:500;opacity:.85;margin-top:2px}
+.btn.white{background:#fff;color:var(--red2);box-shadow:0 4px 0 #c9c9c9,0 8px 20px rgba(0,0,0,.35)}
+.btn.ghost{background:rgba(255,255,255,.1);box-shadow:none;border:1.5px solid rgba(255,255,255,.25)}
+.btn.small{padding:10px 14px;font-size:14px;justify-content:center}
+.btn.on{background:#fff;color:var(--red2)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;max-width:480px}
+.back{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:999px;width:42px;height:42px;font-size:20px;cursor:pointer}
+.card{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:16px}
+.foot{font-size:11.5px;opacity:.6;text-align:center;margin-top:6px;line-height:1.4}
+.pill{font-size:13px;background:rgba(255,255,255,.14);padding:6px 12px;border-radius:999px;font-weight:700}
+/* quiz */
+.q{font-size:19px;font-weight:800;line-height:1.3}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{appearance:none;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;padding:14px;font-size:16px;font-weight:700;text-align:left;cursor:pointer}
+.opt.ok{background:#1f9d55;border-color:#1f9d55}
+.opt.ko{background:#6b0d1b;border-color:#ff5a6e}
+.exp{font-size:14.5px;line-height:1.45;color:var(--muted);display:none}
+.bar{height:8px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;width:0;transition:width .3s}
+.big{font-size:56px;font-weight:900;text-align:center;line-height:1}
+/* rythme */
+#rgame{position:relative;width:100%;max-width:480px;flex:1;min-height:420px;border-radius:18px;overflow:hidden;background:linear-gradient(#2a070d,#120305);border:1px solid rgba(255,255,255,.12)}
+#rcv{position:absolute;inset:0;width:100%;height:100%}
+.pads{position:absolute;left:0;right:0;bottom:0;height:22%;display:grid;grid-template-columns:repeat(3,1fr)}
+.pad{border:0;background:transparent;color:#fff;font-weight:900;font-size:13px;letter-spacing:1px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px;cursor:pointer}
+.hud{display:flex;justify-content:space-between;width:100%;max-width:480px;font-weight:800;align-items:center;gap:8px}
+.meter{flex:1;height:12px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;margin:0 6px}
+.meter i{display:block;height:100%;width:30%;background:linear-gradient(90deg,#ff7a00,#ff2d2d,#fff);transition:width .15s}
+#judge{position:absolute;left:0;right:0;top:38%;text-align:center;font-size:30px;font-weight:900;text-shadow:0 3px 10px #000;pointer-events:none}
+#rover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(10,2,4,.78);padding:20px;text-align:center}
+/* ambiance */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid .btn{flex-direction:column;justify-content:center;text-align:center;gap:6px;padding:16px 8px;font-size:15px}
+.lyrics{min-height:118px;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:6px}
+.lyrics .l{font-size:21px;font-weight:900;line-height:1.3}
+.lyrics .n{font-size:14px;opacity:.55}
+.lyrics span.cur{color:var(--gold);text-shadow:0 0 12px rgba(255,201,74,.6)}
+.track{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:14.5px}
+.track:last-child{border:0}
+input[type=file]{display:none}
+/* histoire */
+.tl{position:relative;padding-left:22px;display:flex;flex-direction:column;gap:12px}
+.tl:before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:3px;background:linear-gradient(var(--red),#fff);border-radius:3px}
+.ev{position:relative}
+.ev:before{content:"";position:absolute;left:-21px;top:18px;width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid var(--red)}
+.ev b{font-size:22px;color:var(--gold);display:block}
+.ev p{margin:4px 0 0;font-size:14.5px;line-height:1.45}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<canvas id="fx"></canvas>
+
+<!-- MENU -->
+<section class="screen on" id="s-menu"><div class="wrap">
+  <svg class="star" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#d0102e" stroke="#fff" stroke-width="4"/><polygon fill="#fff" points="50,14 59.4,38.6 85.6,38.6 64.3,54.4 72.4,79.4 50,64 27.6,79.4 35.7,54.4 14.4,38.6 40.6,38.6"/></svg>
+  <h1>Najm Sahel<small>LE JEU DU VIRAGE</small></h1>
+  <p style="text-align:center;margin:0 0 4px;color:var(--muted)">Hamra w Bidha · Sousse · depuis 1925</p>
+  <button class="btn" data-go="rythme"><span class="ic">🥁</span><span>Tambour du Virage<span class="sub">Tape au rythme et enflamme la tribune</span></span></button>
+  <button class="btn" data-go="quiz"><span class="ic">❓</span><span>Quiz de l'Étoile<span class="sub">10 questions sur l'histoire du club</span></span></button>
+  <button class="btn" data-go="ambiance"><span class="ic">📣</span><span>Ambiance Stade<span class="sub">Chants, foule, craquage… et tes propres chants</span></span></button>
+  <button class="btn white" data-go="histoire"><span class="ic">⭐</span><span>Histoire du club<span class="sub">Un siècle de gloire, de 1925 à aujourd'hui</span></span></button>
+  <div class="card" style="display:flex;justify-content:space-around;text-align:center">
+    <div><div style="font-size:24px;font-weight:900" id="best-r">0</div><div style="font-size:12px;opacity:.7">Record Tambour</div></div>
+    <div><div style="font-size:24px;font-weight:900" id="best-q">0/10</div><div style="font-size:12px;opacity:.7">Record Quiz</div></div>
+  </div>
+  <p class="foot">Jeu de fans non officiel, sans lien avec le club ni avec les groupes de supporters. Les chants intégrés sont des créations originales ; ajoute tes propres enregistrements dans « Ambiance Stade ».</p>
+</div></section>
+
+<!-- QUIZ -->
+<section class="screen" id="s-quiz">
+  <div class="top"><button class="back" data-go="menu">←</button><h2>Quiz de l'Étoile</h2><span class="pill" id="q-score">0 pt</span></div>
+  <div class="wrap" style="margin-top:12px">
+    <div class="bar"><i id="q-bar"></i></div>
+    <div class="card" id="q-box">
+      <div style="font-size:13px;opacity:.7;margin-bottom:8px" id="q-num"></div>
+      <div class="q" id="q-text"></div>
+    </div>
+    <div class="opts" id="q-opts"></div>
+    <div class="exp card" id="q-exp"></div>
+    <button class="btn small" id="q-next" style="display:none">Question suivante →</button>
+  </div>
+</section>
+
+<!-- RYTHME -->
+<section class="screen" id="s-rythme" style="padding-bottom:12px">
+  <div class="top"><button class="back" data-go="menu">←</button><h2>Tambour du Virage</h2><span class="pill" id="r-score">0</span></div>
+  <div class="hud" style="margin:10px 0"><span style="font-size:12px">AMBIANCE</span><div class="meter"><i id="r-meter"></i></div><span id="r-combo" style="font-size:13px;min-width:62px;text-align:right">x0</span></div>
+  <div id="rgame">
+    <canvas id="rcv"></canvas>
+    <div id="judge"></div>
+    <div class="pads"><button class="pad" data-lane="0">TBAL</button><button class="pad" data-lane="1">DARBOUKA</button><button class="pad" data-lane="2">MAINS</button></div>
+    <div id="rover">
+      <div style="font-size:44px">🥁</div>
+      <h2 id="r-title">Tu es le tambour du virage</h2>
+      <p id="r-msg" style="margin:0;max-width:320px;line-height:1.45;color:var(--muted)">Tape sur le bon instrument quand la note touche la ligne. Remplis la jauge d'ambiance pour déclencher le craquage !</p>
+      <button class="btn small" id="r-start" style="min-width:200px">▶ Lancer le match</button>
+    </div>
+  </div>
+</section>
+
+<!-- AMBIANCE -->
+<section class="screen" id="s-ambiance">
+  <div class="top"><button class="back" data-go="menu">←</button><h2>Ambiance Stade</h2><span class="pill">🔊</span></div>
+  <div class="wrap" style="margin-top:12px">
+    <div class="card lyrics" id="lyr"><div class="n">Choisis un chant et chante avec la tribune</div></div>
+    <div class="grid" id="chants" style="grid-template-columns:1fr 1fr 1fr"></div>
+    <div class="grid">
+      <button class="btn ghost" id="a-drum"><span style="font-size:26px">🥁</span>Tambours</button>
+      <button class="btn ghost" id="a-crowd"><span style="font-size:26px">👥</span>Foule</button>
+      <button class="btn ghost" id="a-clap"><span style="font-size:26px">👏</span>Clap clap clap</button>
+      <button class="btn" id="a-fire"><span style="font-size:26px">🔥</span>Craquage !</button>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <b>🎵 Mes chants du virage</b>
+        <label class="btn small" for="a-file" style="margin:0">+ Ajouter</label>
+        <input type="file" id="a-file" accept="audio/*" multiple>
+      </div>
+      <p style="font-size:13px;opacity:.7;margin:8px 0 0">Ajoute tes enregistrements de tribune (MP3, M4A…) depuis ton téléphone. Ils sont lus avec l'ambiance de foule.</p>
+      <div id="tracks"></div>
+      <audio id="player" style="width:100%;margin-top:8px;display:none" controls></audio>
+    </div>
+  </div>
+</section>
+
+<!-- HISTOIRE -->
+<section class="screen" id="s-histoire">
+  <div class="top"><button class="back" data-go="menu">←</button><h2>Histoire du club</h2><span class="pill">1925 → </span></div>
+  <div class="wrap" style="margin-top:14px">
+    <div class="tl" id="tl"></div>
+    <p class="foot">Palmarès d'après la presse tunisienne et les archives publiques (état fin 2026).</p>
+  </div>
+</section>
+
+<script src="audio/playlist.js" onerror="void 0"></script>
+<script>
+"use strict";
+/* ============ Stockage (sécurisé) ============ */
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const $=s=>document.querySelector(s);
+function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+
+/* ============ Moteur audio (tout est synthétisé) ============ */
+const A={ctx:null};
+function ac(){
+  if(!A.ctx){
+    const C=window.AudioContext||window.webkitAudioContext; const ctx=new C(); A.ctx=ctx;
+    const comp=ctx.createDynamicsCompressor(); comp.threshold.value=-14; comp.ratio.value=4; comp.connect(ctx.destination);
+    A.master=ctx.createGain(); A.master.gain.value=.9; A.master.connect(comp);
+    // bruit rose
+    const len=ctx.sampleRate*3, buf=ctx.createBuffer(1,len,ctx.sampleRate), d=buf.getChannelData(0);
+    let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+    for(let i=0;i<len;i++){const w=Math.random()*2-1;b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;d[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.11;b6=w*.115926}
+    A.noise=buf;
+    // banc de formants pour le chœur (voyelle « a »)
+    A.choir=ctx.createGain(); A.choir.gain.value=.0;
+    const lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=3200; lp.connect(A.master);
+    A.choir.connect(lp);
+    A.choirIn=ctx.createGain();
+    [[750,6,1],[1150,8,.6],[2500,10,.25],[350,3,.4]].forEach(([f,q,g])=>{const bp=ctx.createBiquadFilter();bp.type="bandpass";bp.frequency.value=f;bp.Q.value=q;const gg=ctx.createGain();gg.gain.value=g*3;A.choirIn.connect(bp);bp.connect(gg);gg.connect(A.choir)});
+    A.choir.gain.value=.55;
+    // foule continue
+    A.crowd=ctx.createGain(); A.crowd.gain.value=0; A.crowd.connect(A.master);
+    const src=ctx.createBufferSource(); src.buffer=buf; src.loop=true;
+    [[320,.9,.5],[650,1.1,.6],[1200,1.3,.45],[2400,1.5,.2]].forEach(([f,q,g])=>{const bp=ctx.createBiquadFilter();bp.type="bandpass";bp.frequency.value=f;bp.Q.value=q;const gg=ctx.createGain();gg.gain.value=g;src.connect(bp);bp.connect(gg);gg.connect(A.crowd)});
+    const lfo=ctx.createOscillator(); lfo.frequency.value=.23; const lg=ctx.createGain(); lg.gain.value=.12; lfo.connect(lg);
+    A.crowdLfo=lg; lfo.start(); src.start();
+    A.crowdLevel=0;
+  }
+  if(A.ctx.state==="suspended") A.ctx.resume();
+  return A.ctx;
+}
+function setCrowd(level){ // 0..1
+  const ctx=ac(); A.crowdLevel=level;
+  A.crowd.gain.cancelScheduledValues(ctx.currentTime);
+  A.crowd.gain.setTargetAtTime(level*1.1,ctx.currentTime,.4);
+  try{A.crowdLfo.disconnect()}catch(e){} if(level>0) A.crowdLfo.connect(A.crowd.gain);
+}
+function noiseHit(t,{f=1000,q=1,type="bandpass",dur=.1,vol=.6,att=.002}={}){
+  const ctx=A.ctx, s=ctx.createBufferSource(); s.buffer=A.noise; const fl=ctx.createBiquadFilter(); fl.type=type; fl.frequency.value=f; fl.Q.value=q;
+  const g=ctx.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+att); g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+  s.connect(fl);fl.connect(g);g.connect(A.master); s.start(t,Math.random()*2); s.stop(t+dur+.05);
+}
+function tone(t,{f0,f1,dur,vol=.8,type="sine"}){
+  const ctx=A.ctx,o=ctx.createOscillator(),g=ctx.createGain(); o.type=type; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(f1,t+dur*.6);
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0008,t+dur); o.connect(g);g.connect(A.master); o.start(t);o.stop(t+dur+.05);
+}
+const SFX={
+  tbal(t,v=1){tone(t,{f0:150,f1:48,dur:.42,vol:1.1*v});noiseHit(t,{f:2200,q:.7,dur:.05,vol:.35*v})},
+  doum(t,v=1){tone(t,{f0:240,f1:120,dur:.22,vol:.75*v});noiseHit(t,{f:5200,q:1.5,dur:.04,vol:.25*v,type:"highpass"})},
+  tek(t,v=1){noiseHit(t,{f:4200,q:2,dur:.06,vol:.5*v});tone(t,{f0:1100,f1:900,dur:.05,vol:.15*v,type:"triangle"})},
+  clap(t,v=1){for(let i=0;i<3;i++)noiseHit(t+i*.011,{f:1300,q:.9,dur:.025,vol:.7*v});noiseHit(t+.033,{f:1300,q:.7,dur:.22,vol:.6*v})},
+  claps(t,v=1){for(let k=0;k<9;k++)SFX.clap(t+Math.random()*.06,v*.45)},
+  roar(){const ctx=ac(),t=ctx.currentTime,s=ctx.createBufferSource();s.buffer=A.noise;s.loop=true;const f=ctx.createBiquadFilter();f.type="bandpass";f.Q.value=.6;f.frequency.setValueAtTime(500,t);f.frequency.linearRampToValueAtTime(1100,t+.5);f.frequency.linearRampToValueAtTime(700,t+3);
+    const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1.6,t+.45);g.gain.setTargetAtTime(0,t+1.2,.9);s.connect(f);f.connect(g);g.connect(A.master);s.start(t);s.stop(t+5);
+    for(let i=0;i<4;i++){const o=ctx.createOscillator(),og=ctx.createGain(),tt=t+.2+Math.random()*1.2;o.frequency.setValueAtTime(2300+Math.random()*700,tt);o.frequency.linearRampToValueAtTime(2900+Math.random()*400,tt+.25);og.gain.setValueAtTime(0,tt);og.gain.linearRampToValueAtTime(.06,tt+.03);og.gain.linearRampToValueAtTime(0,tt+.35);o.connect(og);og.connect(A.master);o.start(tt);o.stop(tt+.4)}},
+  good(){const t=ac().currentTime;[523,659,784,1046].forEach((f,i)=>tone(t+i*.08,{f0:f,f1:f,dur:.25,vol:.25,type:"triangle"}))},
+  bad(){const t=ac().currentTime;tone(t,{f0:220,f1:140,dur:.35,vol:.35,type:"sawtooth"})}
+};
+const NOTE=(()=>{const m={C:0,D:2,E:4,F:5,G:7,A:9,B:11};return n=>{const r=/^([A-G])(b|#)?(\d)$/.exec(n);let s=m[r[1]]+(r[2]==="b"?-1:r[2]==="#"?1:0)+(+r[3]+1)*12;return 440*Math.pow(2,(s-69)/12)}})();
+function sing(t,freq,dur,vol=1){ // chœur de supporters
+  const ctx=A.ctx, voices=[[1,0],[1,-14],[1,13],[1,-6],[.5,4],[.5,-9],[2,0]];
+  voices.forEach(([mul,cents])=>{const o=ctx.createOscillator();o.type="sawtooth";o.frequency.value=freq*mul*Math.pow(2,(cents+(Math.random()*8-4))/1200);
+    const g=ctx.createGain(),st=t+Math.random()*.03,a=mul===2?.05:.13;g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(a*vol,st+.06);g.gain.setValueAtTime(a*vol*.85,t+Math.max(.08,dur-.09));g.gain.linearRampToValueAtTime(0,t+dur);
+    const vib=ctx.createOscillator(),vg=ctx.createGain();vib.frequency.value=4.5+Math.random();vg.gain.value=freq*mul*.006;vib.connect(vg);vg.connect(o.frequency);
+    o.connect(g);g.connect(A.choirIn);o.start(st);vib.start(st);o.stop(t+dur+.05);vib.stop(t+dur+.05)});
+  noiseHit(t,{f:2600,q:1,dur:.05,vol:.12*vol}); // attaque consonne
+}
+
+/* ============ Chants originaux (créés pour ce jeu) ============ */
+// jeton: [texte, durée en temps, note|null]; un texte qui finit par « ~ » se colle au suivant
+const CHANTS=[
+ {name:"Ya Najm",ic:"⭐",bpm:112,lines:[
+  [["Ya",.5,"A4"],["Najm,",1,"D5"],["ya",.5,"A4"],["Najm,",1,"D5"],["Ham~",.5,"F5"],["ra",.5,"E5"],["w",.5,"D5"],["Bid~",.5,"C5"],["ha",3,"D5"]],
+  [["Mel",.5,"D5"],["Sa~",.5,"F5"],["hel",1,"E5"],["lel",.5,"D5"],["A~",.5,"C5"],["fri~",.5,"D5"],["que,",1,"A4"],["di~",.5,"C5"],["ma",.5,"Bb4"],["maak !",2,"A4"]],
+  [["Ya",.5,"A4"],["Najm,",1,"D5"],["ya",.5,"A4"],["Najm,",1,"D5"],["Ham~",.5,"F5"],["ra",.5,"E5"],["w",.5,"D5"],["Bid~",.5,"C5"],["ha",3,"D5"]],
+  [["Al~",.5,"A4"],["lez",.5,"C5"],["l'É~",.5,"D5"],["toi~",.5,"E5"],["le,",1,"F5"],["al~",.5,"E5"],["lez,",1,"D5"],["al~",.5,"C5"],["lez !",2.5,"D5"]]
+ ]},
+ {name:"Depuis 1925",ic:"🕰️",bpm:104,lines:[
+  [["De~",.5,"D4"],["puis",.5,"F4"],["mil-~",.5,"A4"],["neuf-~",.5,"A4"],["cent",.5,"A4"],["vingt-~",.5,"Bb4"],["cinq,",1,"A4"],["on",.5,"G4"],["chante",.5,"F4"],["ton",.5,"E4"],["nom !",2.5,"D4"]],
+  [["Rouge",1,"F4"],["et",.5,"G4"],["blanc,",1.5,"A4"],["c'est",.5,"C5"],["no~",.5,"Bb4"],["tre",.5,"A4"],["mai~",.5,"G4"],["son !",3,"A4"]],
+  [["Sous~",.5,"D5"],["se,",1,"D5"],["Sous~",.5,"C5"],["se,",1,"C5"],["la",.5,"Bb4"],["per~",.5,"A4"],["le",.5,"G4"],["du",.5,"F4"],["Sa~",.5,"G4"],["hel",2.5,"A4"]],
+  [["Ce",.5,"A4"],["soir",.5,"A4"],["le",.5,"G4"],["vi~",.5,"F4"],["ra~",.5,"G4"],["ge",.5,"A4"],["brille",1,"C5"],["pour",.5,"Bb4"],["l'É~",.5,"A4"],["toile !",3,"D4"]]
+ ]},
+ {name:"Allez l'Étoile",ic:"👏",bpm:120,claps:true,lines:[
+  [["Al~",.5,"D5"],["lez",.5,"D5"],["l'É~",.5,"F5"],["toi~",.5,"E5"],["le !",1,"D5"],["👏",.5,null],["👏",.5,null],["👏",1,null]],
+  [["Al~",.5,"D5"],["lez",.5,"D5"],["l'É~",.5,"F5"],["toi~",.5,"G5"],["le !",1,"A5"],["👏",.5,null],["👏",.5,null],["👏",1,null]],
+  [["Ham~",.5,"A5"],["ra",.5,"G5"],["w",.5,"F5"],["Bid~",.5,"E5"],["ha,",1,"F5"],["on",.5,"E5"],["est",.5,"D5"],["là !",1,"D5"]],
+  [["Al~",.5,"C5"],["lez",.5,"C5"],["l'É~",.5,"E5"],["toi~",.5,"E5"],["le !",1,"D5"],["👏",.5,null],["👏",.5,null],["👏",1,null]]
+ ]}
+];
+// prépare une timeline en croches
+function compile(ch){
+  const map={},lines=[];let pos=0;
+  ch.lines.forEach((ln,li)=>{const start=pos;ln.forEach((tk,ti)=>{map[Math.round(pos*2)]={li,ti,dur:tk[1],note:tk[2]};pos+=tk[1]});
+    const len=pos-start,pad=Math.ceil(len/4)*4-len;pos+=pad;lines.push(ln.map(t=>t[0]))});
+  return {map,lines,steps:Math.round(pos*2)};
+}
+CHANTS.forEach(c=>c.tl=compile(c));
+
+/* ============ Séquenceur ============ */
+const Seq={on:false,bpm:112,step:0,next:0,drums:false,chant:null,cStart:0,timer:null,vis:[],onStep:null,chantVol:1};
+function seqStart(bpm){const ctx=ac();Seq.bpm=bpm;if(Seq.on)return;Seq.on=true;Seq.step=0;Seq.next=ctx.currentTime+.12;Seq.t0=Seq.next;Seq.timer=setInterval(seqTick,25)}
+function seqStop(){Seq.on=false;clearInterval(Seq.timer);Seq.chant=null;Seq.vis=[]}
+function seqTick(){
+  const ctx=A.ctx,spe=60/Seq.bpm/2;
+  while(Seq.next<ctx.currentTime+.18){
+    const s=Seq.step,t=Seq.next,inBar=s%8;
+    if(Seq.drums){
+      if(inBar===0||inBar===4)SFX.tbal(t,.9);
+      if(inBar===3||inBar===7)SFX.doum(t,.7);
+      if(inBar===1||inBar===5)SFX.tek(t,.5);
+      if(inBar===6&&(s>>3)%2)SFX.tek(t,.4);
+      if(inBar===2||inBar===6)SFX.clap(t,.45);
+    }
+    if(Seq.chant){const tl=Seq.chant.tl,cs=((s-Seq.cStart)%tl.steps+tl.steps)%tl.steps,ev=tl.map[cs];
+      if(ev){const dur=ev.dur*spe*2;if(ev.note)sing(t,NOTE(ev.note),dur*.97,Seq.chantVol);else SFX.claps(t,.8);Seq.vis.push({t,li:ev.li,ti:ev.ti})}}
+    Seq.onStep&&Seq.onStep(s,t);
+    Seq.next+=spe;Seq.step++;
+  }
+}
+
+/* ============ Effets visuels : fumigènes & craquage ============ */
+const fx=$("#fx"),fg=fx.getContext("2d");let parts=[],fxOn=false;
+function rs(){const d=Math.min(2,window.devicePixelRatio||1);fx.width=innerWidth*d;fx.height=innerHeight*d;fg.setTransform(d,0,0,d,0,0)}addEventListener("resize",rs);rs();
+function flare(n=40,y=innerHeight){for(let i=0;i<n;i++){const x=Math.random()*innerWidth;parts.push({x,y:y+10,vx:(Math.random()-.5)*.6,vy:-(2.5+Math.random()*4.5),r:4+Math.random()*6,life:1,dec:.006+Math.random()*.01,smoke:Math.random()<.35,hue:Math.random()<.85?(Math.random()*25):0,white:Math.random()<.15})}if(!fxOn){fxOn=true;requestAnimationFrame(fxLoop)}}
+function craquage(){SFX.roar();buzz([40,40,80]);let k=0;const iv=setInterval(()=>{flare(34);if(++k>16)clearInterval(iv)},180)}
+function fxLoop(){fg.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.life>0);
+  for(const p of parts){p.x+=p.vx+Math.sin(p.y*.02)*.3;p.y+=p.vy;p.life-=p.dec;
+    if(p.smoke){fg.fillStyle=`rgba(${p.white?240:200},${p.white?240:40},${p.white?240:50},${p.life*.18})`;fg.beginPath();fg.arc(p.x,p.y,p.r*6*(1.6-p.life),0,7);fg.fill()}
+    else{const g=fg.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*4);const c=p.white?"255,255,255":`255,${60+p.hue*4|0},${30|0}`;g.addColorStop(0,`rgba(255,240,200,${p.life})`);g.addColorStop(.3,`rgba(${c},${p.life*.8})`);g.addColorStop(1,`rgba(${c},0)`);fg.fillStyle=g;fg.beginPath();fg.arc(p.x,p.y,p.r*4,0,7);fg.fill()}}
+  if(parts.length)requestAnimationFrame(fxLoop);else{fxOn=false;fg.clearRect(0,0,innerWidth,innerHeight)}}
+
+/* ============ Navigation ============ */
+let cur="menu";
+function go(id){if(cur==="rythme")stopRythme(true);if(cur==="ambiance"&&id!=="ambiance")stopAmbiance();
+  document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id==="s-"+id));cur=id;
+  if(id==="menu")refreshBest();if(id==="quiz")startQuiz();if(id==="histoire")renderTL();if(id==="rythme")readyRythme();
+  try{history.replaceState(null,"","#"+id)}catch(e){}
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){ac();go(b.dataset.go)}});
+window.ESS_back=()=>{if(cur!=="menu"){go("menu");return true}return false}; // utilisé par l'appli Android
+function refreshBest(){$("#best-r").textContent=store.get("ess_best_r",0);$("#best-q").textContent=store.get("ess_best_q",0)+"/10"}
+refreshBest();
+
+/* ============ QUIZ ============ */
+const QUIZ=[
+ ["En quelle année l'Étoile Sportive du Sahel a-t-elle été fondée ?",["1925","1920","1934","1945"],"Le club est né le 11 mai 1925, lors d'une assemblée générale tenue dans la médina de Sousse."],
+ ["Dans quelle ville le club a-t-il été fondé ?",["Sousse","Monastir","Mahdia","Kairouan"],"L'assemblée fondatrice s'est tenue au local de l'association des anciens élèves de l'école franco-arabe, rue Laroussi Zarrouk, à Sousse."],
+ ["Quelles étaient les couleurs de l'Étoile à sa fondation ?",["Vert et blanc","Rouge et blanc","Rouge et noir","Bleu et blanc"],"À ses débuts, l'ESS jouait en vert et blanc ; le maillot rouge frappé d'une étoile est venu plus tard."],
+ ["Qui présidait l'assemblée fondatrice du club ?",["Chedly Boujemla","Habib Bourguiba","Farhat Hached","Ali Belhouane"],"L'assemblée générale du 11 mai 1925 était présidée par Chedly Boujemla."],
+ ["Pourquoi le club s'appelle-t-il « du Sahel » et pas « de Sousse » ?",["Pour représenter toute la région","À cause d'un règlement colonial","Par erreur administrative","Pour imiter un club français"],"Les fondateurs voulaient un club qui représente toute la région du Sahel, bien au-delà de la seule ville de Sousse."],
+ ["Quel nom a été écarté lors de la fondation ?",["La Soussienne","L'Avenir du Sahel","Le Croissant","La Jeunesse de Sousse"],"Des noms comme « La Soussienne » ont été proposés avant que les membres choisissent « L'Étoile Sportive du Sahel »."],
+ ["Quel a été le premier titre continental de l'Étoile ?",["La Coupe de la CAF 1995","La Ligue des champions 2007","La Supercoupe 1998","La Coupe des coupes 1997"],"L'aventure africaine commence en 1995 avec la Coupe de la CAF."],
+ ["En quelle année l'Étoile a-t-elle remporté la Ligue des champions de la CAF ?",["2007","2005","2010","1999"],"Le sacre est venu en 2007, la plus grande saison de l'histoire du club."],
+ ["Quel score en finale retour au Caire face à Al Ahly en 2007 ?",["3-1 pour l'Étoile","1-0 pour l'Étoile","2-2","0-0"],"L'Étoile s'est imposée 3-1 au stade international du Caire pour soulever la Ligue des champions."],
+ ["Où s'est déroulée la Coupe du monde des clubs 2007, avec l'Étoile ?",["Au Japon","Aux Émirats","Au Maroc","Au Brésil"],"En 2007, l'ESS est devenue le premier club tunisien à disputer la Coupe du monde des clubs de la FIFA, au Japon."],
+ ["Quelle compétition l'Étoile a-t-elle gagnée en 1997 et en 2003 ?",["La Coupe des vainqueurs de coupe","La Ligue des champions","La Coupe arabe","La Coupe de la CAF"],"L'Étoile a remporté l'ancienne Coupe d'Afrique des vainqueurs de coupe en 1997 et en 2003."],
+ ["Contre qui l'Étoile a-t-elle gagné la finale de la Coupe de la Confédération 2015 ?",["Orlando Pirates","Al Ahly","TP Mazembe","Raja Casablanca"],"Victoire 1-0 au retour à Sousse face aux Orlando Pirates, pour un 9e titre continental."],
+ ["Quelle est la particularité du palmarès africain de l'Étoile ?",["Elle a gagné toutes les compétitions africaines","Elle n'a jamais perdu de finale","Elle a gagné 5 Ligues des champions","Elle a gagné la CAN"],"L'ESS est le seul club à avoir remporté toutes les compétitions interclubs africaines."],
+ ["Combien de championnats de Tunisie l'Étoile compte-t-elle ?",["11","5","18","30"],"Le club totalise 11 titres de champion de Tunisie et 10 Coupes de Tunisie."],
+ ["Comment surnomme-t-on Sousse, la ville de l'Étoile ?",["La Perle du Sahel","La Ville Blanche","La Cité des Ponts","La Rose des Sables"],"Sousse est la « Perle du Sahel » (Jawharat el-Sahel) — un surnom que porte aussi le club."],
+ ["En quelles années l'Étoile a-t-elle gagné la Supercoupe d'Afrique ?",["1998 et 2008","2000 et 2010","1995 et 2007","2003 et 2016"],"L'Étoile a soulevé la Supercoupe de la CAF en 1998 et en 2008."],
+ ["Dans quel stade l'Étoile joue-t-elle à domicile ?",["Le Stade olympique de Sousse","Le Stade de Radès","Le Stade El Menzah","Le Stade Taïeb Mhiri"],"La maison des Étoilés est le Stade olympique de Sousse."],
+ ["Quel jour de 1925 les autorités ont-elles autorisé officiellement le club ?",["Le 17 juillet","Le 1er janvier","Le 20 mars","Le 11 novembre"],"Fondée le 11 mai, l'Étoile a été autorisée par décision du 17 juillet 1925, deux mois plus tard."]
+];
+let Q={list:[],i:0,score:0,locked:false};
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function startQuiz(){Q={list:shuffle(QUIZ).slice(0,10),i:0,score:0};showQ();setCrowd(.15)}
+function showQ(){
+  const it=Q.list[Q.i];Q.locked=false;$("#q-num").textContent=`Question ${Q.i+1} / 10`;$("#q-text").textContent=it[0];$("#q-bar").style.width=(Q.i*10)+"%";$("#q-score").textContent=Q.score+" pt";
+  const box=$("#q-opts");box.innerHTML="";$("#q-exp").style.display="none";$("#q-next").style.display="none";
+  shuffle(it[1].map((t,k)=>({t,ok:k===0}))).forEach(o=>{const b=document.createElement("button");b.className="opt";b.textContent=o.t;b.dataset.ok=o.ok?1:0;
+    b.onclick=()=>{if(Q.locked)return;Q.locked=true;const good=o.ok;if(good){Q.score++;SFX.good();flare(18);buzz(25)}else{SFX.bad();buzz([60,40,60])}
+      box.querySelectorAll(".opt").forEach(x=>{if(x.dataset.ok==="1")x.classList.add("ok");else if(x===b)x.classList.add("ko")});
+      $("#q-exp").innerHTML=(good?"✅ <b>Bravo !</b> ":"❌ <b>Raté.</b> ")+it[2];$("#q-exp").style.display="block";$("#q-score").textContent=Q.score+" pt";
+      $("#q-next").textContent=Q.i<9?"Question suivante →":"Voir mon résultat";$("#q-next").style.display="flex"};box.appendChild(b)});
+}
+$("#q-next").onclick=()=>{if(Q.i<9){Q.i++;showQ()}else endQuiz()};
+function endQuiz(){
+  $("#q-bar").style.width="100%";const s=Q.score,best=store.get("ess_best_q",0);if(s>best)store.set("ess_best_q",s);
+  const msg=s>=9?"Légende du virage ! Tu connais l'Étoile par cœur.":s>=7?"Vrai Étoilé ! La tribune est fière de toi.":s>=4?"Pas mal ! Relis l'histoire du club et reviens.":"Il est temps de réviser l'histoire de l'Étoile !";
+  $("#q-num").textContent="Résultat";$("#q-text").innerHTML=`<div class="big">${s}/10</div><p style="text-align:center;font-weight:600;font-size:16px">${msg}</p>`+(s>best?'<p style="text-align:center;color:var(--gold)">🏆 Nouveau record !</p>':"");
+  $("#q-opts").innerHTML="";$("#q-exp").style.display="none";const n=$("#q-next");n.textContent="↻ Rejouer";n.style.display="flex";n.onclick=()=>{n.onclick=()=>{if(Q.i<9){Q.i++;showQ()}else endQuiz()};startQuiz()};
+  if(s>=7)craquage();else SFX.claps(ac().currentTime,.6);
+}
+
+/* ============ TAMBOUR DU VIRAGE (jeu de rythme) ============ */
+const R={run:false,notes:[],score:0,combo:0,maxc:0,meter:30,hits:0,total:0,raf:0,end:0,cv:null,g:null,flash:[0,0,0]};
+const LANES=[{c:"#ff2d3f",n:"TBAL",s:"tbal"},{c:"#ffffff",n:"DARBOUKA",s:"doum"},{c:"#ffb020",n:"MAINS",s:"clap"}];
+const BEATS=96,BPM=112,FALL=1.6;
+function readyRythme(){const o=$("#rover");o.style.display="flex";R.cv=$("#rcv");R.g=R.cv.getContext("2d");sizeR();drawR(0)}
+function sizeR(){const d=Math.min(2,devicePixelRatio||1),r=R.cv.getBoundingClientRect();R.cv.width=r.width*d;R.cv.height=r.height*d;R.g.setTransform(d,0,0,d,0,0);R.w=r.width;R.h=r.height}
+addEventListener("resize",()=>{if(cur==="rythme"&&R.cv)sizeR()});
+function makeChart(){
+  // motif de tribune qui se densifie : 4 temps = 8 croches
+  const pats=[
+    ["0.......","....2...","0...2..."],
+    ["0...0...","..1...1.","....2..."],
+    ["0..10...","...1..1.","..2...2."],
+    ["0.10.1..","1...0.1.","..2.2.2."]
+  ],notes=[];
+  for(let bar=0;bar<BEATS/4;bar++){if(bar<1)continue;const lvl=Math.min(3,Math.floor(bar/6));const p=pats[lvl][bar%3];
+    for(let k=0;k<8;k++){const ch=p[k];if(ch!=="."){notes.push({beat:bar*4+k/2,lane:+ch,hit:false,miss:false})}}
+    if(bar%4===3){notes.push({beat:bar*4+3.5,lane:0,hit:false,miss:false})}}
+  return notes;
+}
+function startRythme(){
+  const ctx=ac();$("#rover").style.display="none";
+  Object.assign(R,{run:true,score:0,combo:0,maxc:0,meter:30,hits:0,notes:makeChart()});R.total=R.notes.length;
+  Seq.drums=false;Seq.chant=CHANTS[0];Seq.chantVol=.8;Seq.cStart=0;seqStart(BPM);
+  const spb=60/BPM;R.t0=Seq.t0;R.notes.forEach(n=>n.t=R.t0+n.beat*spb);R.end=R.t0+BEATS*spb+.5;
+  // décompte : 4 coups de tambour sur la première mesure
+  for(let i=0;i<4;i++)SFX.tek(R.t0+i*spb,.8);
+  setCrowd(.25);updHud();cancelAnimationFrame(R.raf);R.raf=requestAnimationFrame(loopR);
+}
+function stopRythme(silent){R.run=false;cancelAnimationFrame(R.raf);seqStop();if(A.ctx)setCrowd(0);if(!silent)endRythme()}
+function endRythme(){
+  const acc=R.total?Math.round(R.hits/R.total*100):0,best=store.get("ess_best_r",0),rec=R.score>best;if(rec)store.set("ess_best_r",R.score);
+  $("#r-title").textContent=acc>=85?"Tribune en feu ! 🔥":acc>=60?"Belle ambiance !":"Le virage attend mieux…";
+  $("#r-msg").innerHTML=`Score <b>${R.score}</b> · Précision <b>${acc}%</b> · Meilleur combo <b>x${R.maxc}</b>`+(rec?'<br><span style="color:var(--gold)">🏆 Nouveau record !</span>':"");
+  $("#r-start").textContent="↻ Rejouer";$("#rover").style.display="flex";if(acc>=60)craquage();
+}
+function updHud(){$("#r-score").textContent=R.score;$("#r-combo").textContent="x"+R.combo;$("#r-meter").style.width=Math.max(0,Math.min(100,R.meter))+"%"}
+let judgeT=0;function judge(txt,col){const j=$("#judge");j.textContent=txt;j.style.color=col;judgeT=performance.now()}
+function hitLane(l){
+  const ctx=ac(),now=ctx.currentTime;SFX[LANES[l].s](now,1);R.flash[l]=1;buzz(12);
+  if(!R.run)return;
+  let best=null,bd=1;for(const n of R.notes){if(n.hit||n.miss||n.lane!==l)continue;const d=Math.abs(n.t-now);if(d<bd){bd=d;best=n}}
+  if(best&&bd<.16){best.hit=true;R.hits++;R.combo++;R.maxc=Math.max(R.maxc,R.combo);const perfect=bd<.07;
+    R.score+=(perfect?100:60)*(1+Math.floor(R.combo/10));R.meter+=perfect?4:2.5;judge(perfect?"PARFAIT !":"BIEN",perfect?"#ffc94a":"#fff");
+    if(R.meter>=100){R.meter=55;craquage();judge("CRAQUAGE !!!","#ff5a3c")}
+  }else{R.combo=0;R.meter-=3;judge("HORS TEMPO","#ff8a96")}
+  setCrowd(.15+R.meter/100*.7);updHud();
+}
+document.querySelectorAll(".pad").forEach(p=>p.addEventListener("pointerdown",e=>{e.preventDefault();hitLane(+p.dataset.lane)}));
+addEventListener("keydown",e=>{if(cur!=="rythme")return;const m={j:0,k:1,l:2,1:0,2:1,3:2,ArrowLeft:0,ArrowDown:1,ArrowRight:2}[e.key];if(m!=null)hitLane(m)});
+$("#r-start").onclick=startRythme;
+function loopR(){if(!R.run)return;const now=A.ctx.currentTime;
+  for(const n of R.notes){if(!n.hit&&!n.miss&&now-n.t>.17){n.miss=true;R.combo=0;R.meter-=5;judge("RATÉ","#ff8a96");setCrowd(.15+Math.max(0,R.meter)/100*.7);updHud()}}
+  R.meter=Math.max(0,R.meter);drawR(now);
+  if(now>R.end){stopRythme(false);return}R.raf=requestAnimationFrame(loopR)}
+function drawR(now){const g=R.g,w=R.w,h=R.h;if(!g)return;g.clearRect(0,0,w,h);const lw=w/3,hy=h*.78;
+  for(let i=0;i<3;i++){g.fillStyle=i%2?"rgba(255,255,255,.03)":"rgba(255,255,255,.06)";g.fillRect(i*lw,0,lw,h);
+    if(R.flash[i]>0){g.fillStyle=`rgba(255,255,255,${R.flash[i]*.18})`;g.fillRect(i*lw,0,lw,h);R.flash[i]=Math.max(0,R.flash[i]-.08)}
+    // pad
+    g.beginPath();g.arc(i*lw+lw/2,hy,Math.min(lw*.32,38),0,7);g.strokeStyle=LANES[i].c;g.lineWidth=4;g.stroke();g.fillStyle="rgba(0,0,0,.35)";g.fill()}
+  g.fillStyle="rgba(255,255,255,.5)";g.fillRect(0,hy-1,w,2);
+  if(!R.notes)return;
+  for(const n of R.notes){if(n.hit)continue;const dt=n.t-now;if(dt>FALL||dt<-.3)continue;const y=hy-dt/FALL*hy,x=n.lane*lw+lw/2,r=Math.min(lw*.28,32);
+    g.globalAlpha=n.miss?.25:1;g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=LANES[n.lane].c;g.fill();
+    g.fillStyle=n.lane===1?"#8f0a1f":"#fff";g.font="bold 20px system-ui";g.textAlign="center";g.textBaseline="middle";g.fillText(n.lane===0?"●":n.lane===1?"◆":"✋",x,y+1);g.globalAlpha=1}
+  if(performance.now()-judgeT>500)$("#judge").textContent="";
+  // progression
+  if(R.run&&R.end){const p=Math.min(1,(now-R.t0)/(R.end-R.t0));g.fillStyle="rgba(255,255,255,.6)";g.fillRect(0,0,w*p,3)}
+}
+
+/* ============ AMBIANCE STADE ============ */
+const amb={drum:false,crowd:false,chant:-1,raf:0};
+function stopAmbiance(){seqStop();amb.drum=amb.crowd=false;amb.chant=-1;if(A.ctx)setCrowd(0);cancelAnimationFrame(amb.raf);refreshAmb();const p=$("#player");p.pause()}
+function needSeq(){const ch=amb.chant>=0?CHANTS[amb.chant]:null;if(!amb.drum&&!ch){seqStop();return}
+  Seq.drums=amb.drum;Seq.chantVol=1;const bpm=ch?ch.bpm:112;
+  if(Seq.on&&Seq.bpm!==bpm){seqStop()}
+  if(!Seq.on){seqStart(bpm)}
+  if(ch&&Seq.chant!==ch){Seq.chant=ch;Seq.vis=[];Seq.cStart=Math.ceil((Seq.step+1)/8)*8}else if(!ch)Seq.chant=null;
+  cancelAnimationFrame(amb.raf);amb.raf=requestAnimationFrame(lyrLoop)}
+function refreshAmb(){$("#a-drum").classList.toggle("on",amb.drum);$("#a-crowd").classList.toggle("on",amb.crowd);
+  document.querySelectorAll("#chants .btn").forEach((b,i)=>b.classList.toggle("on",i===amb.chant));
+  if(amb.chant<0)$("#lyr").innerHTML='<div class="n">Choisis un chant et chante avec la tribune</div>'}
+CHANTS.forEach((c,i)=>{const b=document.createElement("button");b.className="btn ghost";b.innerHTML=`<span style="font-size:26px">${c.ic}</span>${c.name}`;
+  b.onclick=()=>{ac();amb.chant=amb.chant===i?-1:i;if(amb.chant>=0&&!amb.crowd){amb.crowd=true;setCrowd(.45)}refreshAmb();needSeq();if(amb.chant>=0)renderLyr(-1,-1)};$("#chants").appendChild(b)});
+$("#a-drum").onclick=()=>{ac();amb.drum=!amb.drum;refreshAmb();needSeq()};
+$("#a-crowd").onclick=()=>{ac();amb.crowd=!amb.crowd;setCrowd(amb.crowd?.55:0);refreshAmb()};
+$("#a-clap").onclick=()=>{const t=ac().currentTime,b=.32;SFX.claps(t);SFX.claps(t+b);SFX.claps(t+b*2);buzz([20,300,20,300,20])};
+$("#a-fire").onclick=()=>{ac();craquage()};
+function renderLyr(li,ti){const ch=CHANTS[amb.chant];if(!ch)return;const tl=ch.tl,L=Math.max(0,li),nx=(L+1)%tl.lines.length;
+  const fmt=(toks,act)=>toks.map((t,k)=>{const join=t.endsWith("~"),txt=join?t.slice(0,-1):t;return `<span class="${act&&k===ti?"cur":""}">${txt}</span>${join?"":" "}`}).join("");
+  $("#lyr").innerHTML=`<div class="l">${fmt(tl.lines[L],li>=0)}</div><div class="n">${fmt(tl.lines[nx],false)}</div>`}
+let lastVis=null;
+function lyrLoop(){if(cur!=="ambiance"||amb.chant<0)return;const now=A.ctx.currentTime;let e=null;while(Seq.vis.length&&Seq.vis[0].t<=now){e=Seq.vis.shift()}
+  if(e&&(!lastVis||e.li!==lastVis.li||e.ti!==lastVis.ti)){lastVis=e;renderLyr(e.li,e.ti)}amb.raf=requestAnimationFrame(lyrLoop)}
+// Mes chants
+const tracks=[];
+function addTrack(name,url){tracks.push({name,url});renderTracks()}
+function renderTracks(){const box=$("#tracks");box.innerHTML="";tracks.forEach((t,i)=>{const r=document.createElement("div");r.className="track";r.innerHTML=`<span>🎶 ${t.name.replace(/[<>&]/g,"")}</span>`;
+  const b=document.createElement("button");b.className="btn small";b.textContent="▶";b.onclick=()=>{const p=$("#player");p.src=t.url;p.style.display="block";p.play().catch(()=>{});if(!amb.crowd){amb.crowd=true;setCrowd(.3);refreshAmb()}};r.appendChild(b);box.appendChild(r)})}
+$("#a-file").addEventListener("change",e=>{[...e.target.files].forEach(f=>addTrack(f.name.replace(/\.[^.]+$/,""),URL.createObjectURL(f)));e.target.value=""});
+if(Array.isArray(window.ESS_PLAYLIST))window.ESS_PLAYLIST.forEach(p=>addTrack(p.titre||p.file,"audio/"+p.file));
+
+/* ============ HISTOIRE ============ */
+const TL=[
+ ["1925","Le 11 mai, une assemblée générale réunie dans la médina de Sousse donne naissance à l'Étoile Sportive du Sahel. Le nom est choisi pour représenter toute la région du Sahel. Reconnaissance officielle le 17 juillet."],
+ ["Les débuts","L'Étoile joue d'abord en vert et blanc. Le maillot rouge frappé d'une étoile blanche viendra ensuite, et deviendra une identité : Hamra w Bidha, le Rouge et Blanc."],
+ ["Après 1956","Dans le championnat national de la Tunisie indépendante, l'Étoile s'impose parmi les grands et gagne ses premiers titres de champion."],
+ ["1995","Premier trophée continental : la Coupe de la CAF. Le début de l'aventure africaine."],
+ ["1997","Doublé historique : champion de Tunisie et vainqueur de la Coupe d'Afrique des vainqueurs de coupe."],
+ ["1998 · 1999","Première Supercoupe d'Afrique, puis deuxième Coupe de la CAF."],
+ ["2003","Deuxième Coupe des vainqueurs de coupe."],
+ ["2006","Première Coupe de la Confédération de la CAF."],
+ ["2007","La saison de légende : Ligue des champions de la CAF gagnée 3-1 au Caire face à Al Ahly, puis premier club tunisien à disputer la Coupe du monde des clubs, au Japon."],
+ ["2008","Deuxième Supercoupe d'Afrique."],
+ ["2015","Coupe de la Confédération gagnée face aux Orlando Pirates (1-0 au retour à Sousse) : 9e titre continental. L'Étoile devient le seul club à avoir gagné toutes les compétitions africaines."],
+ ["2025","Centenaire du club ! Un palmarès de 11 championnats et 10 Coupes de Tunisie, porté par la ferveur de toute une région."]
+];
+function renderTL(){const box=$("#tl");if(box.children.length)return;TL.forEach(([y,t])=>{box.insertAdjacentHTML("beforeend",`<div class="ev card"><b>${y}</b><p>${t}</p></div>`)})}
+
+window.ESS_pause=()=>{if(cur==="rythme"&&R.run){stopRythme(true);readyRythme()}if(cur==="ambiance")stopAmbiance();try{$("#player").pause()}catch(e){}};
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(cur==="rythme"&&R.run)stopRythme(true),readyRythme();if(cur==="ambiance")stopAmbiance()}});
+const h=(location.hash||"").slice(1);if(["quiz","rythme","ambiance","histoire"].includes(h))go(h);
+</script>
+</body>
+</html>
