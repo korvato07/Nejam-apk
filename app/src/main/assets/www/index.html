@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#9e0b22">
 <title>Najm Sahel – Le Jeu du Virage</title>
-<meta name="claude:search" content="Jeu de supporters non officiel de l'Étoile Sportive du Sahel, en rouge et blanc. On y joue à un jeu de rythme de tambour de tribune, à un quiz sur l'histoire du club, à une table d'ambiance de stade avec chants originaux, foule et fumigènes, et on parcourt une frise de 1925 à aujourd'hui.">
+<meta name="claude:search" content="Jeu de supporters non officiel de l'Étoile Sportive du Sahel, en rouge et blanc. On y joue à un jeu de rythme de tambour de tribune, à un quiz sur l'histoire du club, à une table d'ambiance de stade avec chants originaux, foule et fumigènes, et on parcourt une frise de 1925 à aujourd'hui. Un mode aventure en 5 chapitres fait courir un supporter à travers l'histoire du club, de la médina de Sousse au centenaire.">
 <style>
 :root{--red:#d0102e;--red2:#8f0a1f;--deep:#1a0508;--white:#fff;--gold:#ffc94a;--muted:#f2c9cf}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -71,6 +71,12 @@ input[type=file]{display:none}
 .ev:before{content:"";position:absolute;left:-21px;top:18px;width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid var(--red)}
 .ev b{font-size:22px;color:var(--gold);display:block}
 .ev p{margin:4px 0 0;font-size:14.5px;line-height:1.45}
+#advwrap{position:relative;width:100%;max-width:480px;flex:1;min-height:440px;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.12);touch-action:none;background:#000}
+#acv{position:absolute;inset:0;width:100%;height:100%}
+.ahud{position:absolute;left:12px;right:12px;top:10px;display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:17px;text-shadow:0 2px 6px #000;pointer-events:none}
+.aprog{position:absolute;left:12px;right:12px;top:42px;height:6px;background:rgba(0,0,0,.4);border-radius:9px;overflow:hidden;pointer-events:none}.aprog i{display:block;height:100%;width:0;background:#ffc94a}
+#aover{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(10,2,4,.84);padding:22px;text-align:center;overflow-y:auto}
+.btn.locked{opacity:.45}
 </style>
 </head>
 <body>
@@ -82,10 +88,11 @@ input[type=file]{display:none}
   <svg class="star" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#d0102e" stroke="#fff" stroke-width="4"/><polygon fill="#fff" points="50,14 59.4,38.6 85.6,38.6 64.3,54.4 72.4,79.4 50,64 27.6,79.4 35.7,54.4 14.4,38.6 40.6,38.6"/></svg>
   <h1>Najm Sahel<small>LE JEU DU VIRAGE</small></h1>
   <p style="text-align:center;margin:0 0 4px;color:var(--muted)">Hamra w Bidha · Sousse · depuis 1925</p>
+  <button class="btn white" data-go="aventure"><span class="ic">🗺️</span><span>L'Aventure du Supporter<span class="sub">5 chapitres à travers l'histoire, de 1925 au centenaire</span></span></button>
   <button class="btn" data-go="rythme"><span class="ic">🥁</span><span>Tambour du Virage<span class="sub">Tape au rythme et enflamme la tribune</span></span></button>
   <button class="btn" data-go="quiz"><span class="ic">❓</span><span>Quiz de l'Étoile<span class="sub">10 questions sur l'histoire du club</span></span></button>
   <button class="btn" data-go="ambiance"><span class="ic">📣</span><span>Ambiance Stade<span class="sub">Chants, foule, craquage… et tes propres chants</span></span></button>
-  <button class="btn white" data-go="histoire"><span class="ic">⭐</span><span>Histoire du club<span class="sub">Un siècle de gloire, de 1925 à aujourd'hui</span></span></button>
+  <button class="btn ghost" data-go="histoire"><span class="ic">⭐</span><span>Histoire du club<span class="sub">Un siècle de gloire, de 1925 à aujourd'hui</span></span></button>
   <div class="card" style="display:flex;justify-content:space-around;text-align:center">
     <div><div style="font-size:24px;font-weight:900" id="best-r">0</div><div style="font-size:12px;opacity:.7">Record Tambour</div></div>
     <div><div style="font-size:24px;font-weight:900" id="best-q">0/10</div><div style="font-size:12px;opacity:.7">Record Quiz</div></div>
@@ -156,6 +163,25 @@ input[type=file]{display:none}
   <div class="wrap" style="margin-top:14px">
     <div class="tl" id="tl"></div>
     <p class="foot">Palmarès d'après la presse tunisienne et les archives publiques (état fin 2026).</p>
+  </div>
+</section>
+
+<!-- AVENTURE : choix du chapitre -->
+<section class="screen" id="s-aventure">
+  <div class="top"><button class="back" data-go="menu">←</button><h2>L'Aventure</h2><span class="pill" id="advtot">0 ⭐</span></div>
+  <div class="wrap" style="margin-top:12px">
+    <p style="margin:0;color:var(--muted);line-height:1.45">Tu es un supporter de l'Étoile. Cours à travers un siècle d'histoire, saute les obstacles, ramasse les étoiles et attrape les fumigènes pour tout renverser !</p>
+    <div id="chaplist" style="display:flex;flex-direction:column;gap:12px"></div>
+  </div>
+</section>
+<!-- AVENTURE : niveau -->
+<section class="screen" id="s-level" style="padding-bottom:12px">
+  <div class="top"><button class="back" data-go="aventure">←</button><h2 id="lvl-title">Aventure</h2><span class="pill">🗺️</span></div>
+  <div id="advwrap" style="margin-top:10px">
+    <canvas id="acv"></canvas>
+    <div class="ahud"><span id="a-hearts">❤️❤️❤️</span><span id="a-stars">⭐ 0</span></div>
+    <div class="aprog"><i id="a-prog"></i></div>
+    <div id="aover"></div>
   </div>
 </section>
 
@@ -300,13 +326,13 @@ function fxLoop(){fg.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=
 
 /* ============ Navigation ============ */
 let cur="menu";
-function go(id){if(cur==="rythme")stopRythme(true);if(cur==="ambiance"&&id!=="ambiance")stopAmbiance();
+function go(id){if(cur==="rythme")stopRythme(true);if(cur==="level"&&id!=="level")stopAdv();if(cur==="ambiance"&&id!=="ambiance")stopAmbiance();
   document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id==="s-"+id));cur=id;
-  if(id==="menu")refreshBest();if(id==="quiz")startQuiz();if(id==="histoire")renderTL();if(id==="rythme")readyRythme();
+  if(id==="menu")refreshBest();if(id==="quiz")startQuiz();if(id==="histoire")renderTL();if(id==="rythme")readyRythme();if(id==="aventure")renderChaps();
   try{history.replaceState(null,"","#"+id)}catch(e){}
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){ac();go(b.dataset.go)}});
-window.ESS_back=()=>{if(cur!=="menu"){go("menu");return true}return false}; // utilisé par l'appli Android
+window.ESS_back=()=>{if(cur==="level"){go("aventure");return true}if(cur!=="menu"){go("menu");return true}return false}; // utilisé par l'appli Android
 function refreshBest(){$("#best-r").textContent=store.get("ess_best_r",0);$("#best-q").textContent=store.get("ess_best_q",0)+"/10"}
 refreshBest();
 
@@ -471,9 +497,177 @@ const TL=[
 ];
 function renderTL(){const box=$("#tl");if(box.children.length)return;TL.forEach(([y,t])=>{box.insertAdjacentHTML("beforeend",`<div class="ev card"><b>${y}</b><p>${t}</p></div>`)})}
 
-window.ESS_pause=()=>{if(cur==="rythme"&&R.run){stopRythme(true);readyRythme()}if(cur==="ambiance")stopAmbiance();try{$("#player").pause()}catch(e){}};
-document.addEventListener("visibilitychange",()=>{if(document.hidden){if(cur==="rythme"&&R.run)stopRythme(true),readyRythme();if(cur==="ambiance")stopAmbiance()}});
-const h=(location.hash||"").slice(1);if(["quiz","rythme","ambiance","histoire"].includes(h))go(h);
+
+/* ============ L'AVENTURE DU SUPPORTER (course à travers l'histoire) ============ */
+const CHAPS=[
+ {y:"1925",t:"Les ruelles de la médina",theme:"medina",speed:240,len:3400,
+  intro:"Sousse, mai 1925. Les fondateurs se réunissent dans la médina pour créer un club qui représentera tout le Sahel. Cours à travers les ruelles et arrive à temps à l'assemblée !",
+  outro:"Le 11 mai 1925, l'Étoile Sportive du Sahel est née. Son nom a été choisi pour représenter toute la région, pas seulement Sousse.",
+  q:["Quelles étaient les couleurs du club à sa fondation ?",["Vert et blanc","Rouge et blanc","Bleu et blanc"]]},
+ {y:"1995",t:"Le premier sacre africain",theme:"road",speed:270,len:3800,
+  intro:"1995 : l'Étoile part à la conquête de l'Afrique. Longe la corniche et rejoins le stade avant le coup d'envoi, la tribune t'attend !",
+  outro:"En 1995, l'Étoile remporte la Coupe de la CAF, son tout premier trophée continental. Le début d'une longue histoire africaine.",
+  q:["Quel trophée l'Étoile gagne-t-elle en 1995 ?",["La Coupe de la CAF","La Ligue des champions","La Supercoupe d'Afrique"]]},
+ {y:"2007",t:"La nuit du Caire",theme:"cairo",speed:300,len:4200,
+  intro:"2007, Le Caire. Finale retour de la Ligue des champions face à Al Ahly. Traverse la ville de nuit pour rejoindre le stade !",
+  outro:"Victoire 3-1 au Caire : l'Étoile est championne d'Afrique. La même année, elle devient le premier club tunisien à disputer la Coupe du monde des clubs, au Japon.",
+  q:["Quel score en finale retour au Caire ?",["3-1 pour l'Étoile","1-0 pour l'Étoile","2-2"]]},
+ {y:"2015",t:"Finale à Sousse",theme:"stadium",speed:320,len:4400,
+  intro:"2015, Stade olympique de Sousse. Finale retour de la Coupe de la Confédération. Fais le tour de la pelouse et pousse l'équipe vers le titre !",
+  outro:"Victoire 1-0 face aux Orlando Pirates : 9e titre continental. L'Étoile devient le seul club à avoir gagné toutes les compétitions africaines.",
+  q:["Contre qui l'Étoile gagne-t-elle la finale 2015 ?",["Orlando Pirates","Al Ahly","TP Mazembe"]]},
+ {y:"2025",t:"Le centenaire",theme:"party",speed:345,len:4800,
+  intro:"2025 : l'Étoile fête ses 100 ans ! Fais le tour du stade, ramasse un maximum d'étoiles et allume le plus grand craquage de l'histoire.",
+  outro:"Un siècle de gloire : 11 championnats, 10 Coupes de Tunisie et tous les trophées africains. Dima Najm !",
+  q:["Combien de championnats de Tunisie compte l'Étoile ?",["11","5","20"]]}
+];
+const ADV={run:false,ci:0,raf:0,objs:[],dist:0,py:0,vy:0,jumps:0,hearts:3,stars:0,inv:0,fire:0,t:0,last:0,w:0,h:0,g:null,shake:0,fw:[]};
+const advSave=()=>store.get("ess_adv",{unl:1,best:[]});
+function hsh(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+function renderChaps(){
+  const s=advSave(),box=$("#chaplist");box.innerHTML="";
+  CHAPS.forEach((c,i)=>{const lock=i>=s.unl,b=document.createElement("button");b.className="btn"+(i%2?" white":"")+(lock?" locked":"");
+    const best=s.best[i]||0;b.innerHTML=`<span class="ic" style="font-size:18px;font-weight:900;width:52px">${c.y}</span><span>${c.t}<span class="sub">${lock?"🔒 Termine le chapitre précédent":"⭐ Record : "+best+" étoiles"}</span></span>`;
+    b.onclick=()=>{if(lock){SFX.bad();return}ac();openLevel(i)};box.appendChild(b)});
+  const tot=s.best.reduce((a,b)=>a+(b||0),0);$("#advtot").textContent=tot+" ⭐";
+}
+function openLevel(i){go("level");$("#lvl-title").textContent=CHAPS[i].y;ADV.ci=i;const c=CHAPS[i];sizeA();ADV.objs=genLevel(c);ADV.dist=0;ADV.py=0;drawA(0);
+  advOver(`<div style="font-size:15px;letter-spacing:3px;color:var(--gold);font-weight:800">CHAPITRE ${i+1} · ${c.y}</div><h2>${c.t}</h2><p style="margin:0;max-width:330px;line-height:1.5;color:var(--muted)">${c.intro}</p><p style="margin:0;font-size:13px;opacity:.7">Tape l'écran pour sauter · tape 2 fois pour un double saut</p>`,[["▶ C'est parti !",startAdv]])}
+function advOver(html,btns){const o=$("#aover");o.innerHTML=html;const row=document.createElement("div");row.style.cssText="display:flex;flex-direction:column;gap:10px;min-width:220px";
+  btns.forEach(([t,f,cls])=>{const b=document.createElement("button");b.className="btn small"+(cls?" "+cls:"");b.textContent=t;b.onclick=e=>{e.stopPropagation();f()};row.appendChild(b)});o.appendChild(row);o.style.display="flex"}
+function sizeA(){const cv=$("#acv"),d=Math.min(2,devicePixelRatio||1),r=cv.getBoundingClientRect();cv.width=r.width*d;cv.height=r.height*d;ADV.g=cv.getContext("2d");ADV.g.setTransform(d,0,0,d,0,0);ADV.w=r.width;ADV.h=r.height}
+addEventListener("resize",()=>{if(cur==="level"){sizeA();if(!ADV.run)drawA(0)}});
+const OBST={
+ medina:[{w:30,h:38,d:"jar"},{w:40,h:32,d:"crate"},{w:54,h:30,d:"cart"}],
+ road:[{w:26,h:36,d:"cone"},{w:46,h:40,d:"barrier"},{w:40,h:32,d:"crate"}],
+ cairo:[{w:26,h:36,d:"cone"},{w:46,h:40,d:"barrier"},{w:30,h:38,d:"jar"}],
+ stadium:[{w:56,h:32,d:"board"},{w:26,h:36,d:"cone"},{w:46,h:40,d:"barrier"}],
+ party:[{w:56,h:32,d:"board"},{w:46,h:40,d:"barrier"},{w:34,h:46,d:"drum"}]
+};
+function genLevel(c){const o=[],sp=c.speed,types=OBST[c.theme];let x=620,n=0;
+  while(x<c.len-350){const r=Math.random();
+    if(r<.64){const t=types[Math.random()*types.length|0];o.push({k:"o",x,w:t.w,h:t.h,d:t.d});
+      if(Math.random()<.55)for(let i=0;i<3;i++)o.push({k:"s",x:x+t.w/2-38+i*38,y:t.h+62+(i===1?22:0)});
+      // deux obstacles rapprochés (double saut) dans les chapitres avancés
+      if(c.speed>=300&&Math.random()<.22){const t2=types[Math.random()*types.length|0];o.push({k:"o",x:x+t.w+70,w:t2.w,h:t2.h,d:t2.d});x+=t.w+70+t2.w}
+      x+=sp*.95+60+Math.random()*sp*.85;
+    }else{const cnt=4+(Math.random()*3|0),hy=Math.random()<.4?120:28;for(let i=0;i<cnt;i++)o.push({k:"s",x:x+i*40,y:hy});x+=cnt*40+120+Math.random()*120}
+    if(++n%9===0)o.push({k:"f",x:x-90,y:105});
+  }
+  o.push({k:"g",x:c.len});return o}
+function startAdv(){const c=CHAPS[ADV.ci];$("#aover").style.display="none";
+  Object.assign(ADV,{run:true,dist:0,py:0,vy:0,jumps:0,hearts:3,stars:0,inv:0,fire:0,t:0,last:performance.now(),fw:[]});ADV.objs=genLevel(c);
+  Seq.drums=true;Seq.chant=CHANTS[ADV.ci%CHANTS.length];Seq.chantVol=.5;Seq.cStart=0;seqStop();Seq.drums=true;Seq.chant=CHANTS[ADV.ci%CHANTS.length];Seq.chantVol=.5;seqStart(Seq.chant.bpm);
+  setCrowd(.3);updA();cancelAnimationFrame(ADV.raf);ADV.raf=requestAnimationFrame(loopA)}
+function stopAdv(){ADV.run=false;cancelAnimationFrame(ADV.raf);seqStop();if(A.ctx)setCrowd(0)}
+function pauseAdv(){if(!ADV.run)return;ADV.run=false;cancelAnimationFrame(ADV.raf);seqStop();if(A.ctx)setCrowd(0);
+  advOver('<h2>Pause</h2><p style="margin:0;color:var(--muted)">La tribune t\'attend.</p>',[["▶ Reprendre",resumeAdv],["Chapitres",()=>go("aventure"),"ghost"]])}
+function resumeAdv(){$("#aover").style.display="none";ADV.run=true;ADV.last=performance.now();Seq.drums=true;Seq.chant=CHANTS[ADV.ci%CHANTS.length];Seq.chantVol=.5;seqStart(Seq.chant.bpm);setCrowd(.3);ADV.raf=requestAnimationFrame(loopA)}
+function jumpA(){if(!ADV.run)return;const c=ac();
+  if(ADV.py<=0.5){ADV.vy=790;ADV.jumps=1;tone(c.currentTime,{f0:320,f1:640,dur:.14,vol:.25,type:"triangle"})}
+  else if(ADV.jumps<2){ADV.vy=700;ADV.jumps=2;tone(c.currentTime,{f0:480,f1:900,dur:.14,vol:.22,type:"triangle"})}}
+function updA(){$("#a-hearts").textContent="❤️".repeat(Math.max(0,ADV.hearts))+"🤍".repeat(3-Math.max(0,ADV.hearts));$("#a-stars").textContent="⭐ "+ADV.stars;
+  const c=CHAPS[ADV.ci];$("#a-prog").style.width=Math.min(100,ADV.dist/c.len*100)+"%"}
+function loopA(now){if(!ADV.run)return;const dt=Math.min(.05,(now-ADV.last)/1000);ADV.last=now;const c=CHAPS[ADV.ci];ADV.t+=dt;
+  const sp=c.speed*(1+Math.min(.18,ADV.dist/c.len*.18));ADV.dist+=sp*dt;
+  ADV.vy-=2300*dt;ADV.py+=ADV.vy*dt;if(ADV.py<=0){ADV.py=0;ADV.vy=0;ADV.jumps=0}
+  ADV.inv=Math.max(0,ADV.inv-dt);ADV.fire=Math.max(0,ADV.fire-dt);ADV.shake=Math.max(0,ADV.shake-dt);
+  const ac_=A.ctx.currentTime;
+  for(const o of ADV.objs){if(o.done)continue;const dx=o.x-ADV.dist;
+    if(o.k==="o"){if(dx<14&&dx+o.w>-14&&ADV.py<o.h-6){if(ADV.fire>0){o.done=true;o.smash=ADV.t;SFX.tbal(ac_,.8)}else if(ADV.inv<=0){ADV.hearts--;ADV.inv=1.3;ADV.shake=.3;SFX.bad();buzz([60,40,60]);updA();if(ADV.hearts<=0){loseAdv();return}}}}
+    else if(o.k==="s"){if(Math.abs(dx)<24&&Math.abs(ADV.py+30-o.y)<36){o.done=true;ADV.stars++;tone(ac_,{f0:1300,f1:1700,dur:.12,vol:.18,type:"sine"});updA()}}
+    else if(o.k==="f"){if(Math.abs(dx)<26&&Math.abs(ADV.py+30-o.y)<40){o.done=true;ADV.fire=4;flare(30);SFX.roar();buzz(40)}}
+    else if(o.k==="g"&&dx<=0){winAdv();return}}
+  updA();drawA(dt);ADV.raf=requestAnimationFrame(loopA)}
+function loseAdv(){stopAdv();advOver('<div style="font-size:44px">📣</div><h2>Le virage croit en toi !</h2><p style="margin:0;color:var(--muted)">Tu as perdu tes 3 cœurs. Relève-toi et repars, les supporters chantent pour toi.</p>',[["↻ Réessayer",startAdv],["Chapitres",()=>go("aventure"),"ghost"]])}
+function winAdv(){ADV.run=false;cancelAnimationFrame(ADV.raf);seqStop();setCrowd(.6);craquage();const c=CHAPS[ADV.ci],i=ADV.ci;
+  const opts=shuffle(c.q[1].map((t,k)=>({t,ok:k===0})));
+  advOver(`<div style="font-size:15px;letter-spacing:3px;color:var(--gold);font-weight:800">${c.y} · ARRIVÉE !</div><h2>⭐ ${ADV.stars} étoiles</h2><p style="margin:0;max-width:330px;line-height:1.5">${c.outro}</p><p style="margin:6px 0 0;font-weight:800">Question bonus (+5 ⭐) : ${c.q[0]}</p>`,
+    opts.map(o=>[o.t,()=>answerAdv(o.ok,c),"ghost"]));drawA(0)}
+function answerAdv(ok,c){const i=ADV.ci;if(ok){ADV.stars+=5;SFX.good();flare(20)}else SFX.bad();
+  const s=advSave();s.best[i]=Math.max(s.best[i]||0,ADV.stars);if(i+1<CHAPS.length)s.unl=Math.max(s.unl,i+2);else s.unl=CHAPS.length;store.set("ess_adv",s);setCrowd(.2);
+  const last=i+1>=CHAPS.length;const msg=(ok?"✅ Bonne réponse ! ":"❌ La bonne réponse : <b>"+c.q[1][0]+"</b>. ")+`Total : <b>${ADV.stars} ⭐</b>`;
+  advOver(`<h2>${ok?"Bravo, vrai Étoilé !":"Presque !"}</h2><p style="margin:0;max-width:320px;line-height:1.5">${msg}</p>`+(last?'<p style="margin:0;color:var(--gold);font-weight:800">🏆 Tu as traversé 100 ans d\'histoire de l\'Étoile !</p>':""),
+    last?[["↻ Rejouer le centenaire",startAdv],["Chapitres",()=>go("aventure"),"ghost"]]:[["Chapitre suivant →",()=>openLevel(i+1)],["Chapitres",()=>go("aventure"),"ghost"]])}
+$("#advwrap").addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;e.preventDefault();jumpA()});
+addEventListener("keydown",e=>{if(cur==="level"&&(e.key===" "||e.key==="ArrowUp")){e.preventDefault();jumpA()}});
+
+/* --- dessin --- */
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function starP(g,x,y,R,r){g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r:R;g.lineTo(x+q*Math.cos(a),y+q*Math.sin(a))}g.closePath()}
+function layer(g,w,off,step,fn){const s=Math.floor(off/step)-1;for(let k=s;k<s+Math.ceil(w/step)+3;k++)fn(k*step-off,k)}
+function drawBg(g,w,h,gy,th,d){
+  let sk;
+  if(th==="medina"){sk=g.createLinearGradient(0,0,0,gy);sk.addColorStop(0,"#7cc6f2");sk.addColorStop(1,"#fbeed2");g.fillStyle=sk;g.fillRect(0,0,w,gy);
+    g.fillStyle="rgba(255,255,255,.7)";layer(g,w,d*.05,260,(x,k)=>{g.beginPath();g.ellipse(x+80,50+hsh(k)*40,46,14,0,0,7);g.fill()});
+    layer(g,w,d*.12,150,(x,k)=>{const bh=150+hsh(k+9)*120;g.fillStyle="rgba(240,232,215,.75)";g.fillRect(x,gy-bh,120,bh);if(hsh(k+3)>.7){g.fillRect(x+50,gy-bh-60,20,60);g.beginPath();g.arc(x+60,gy-bh-60,12,Math.PI,0);g.fill()}});
+    layer(g,w,d*.25,120,(x,k)=>{const bh=70+hsh(k)*90,bw=100;g.fillStyle="#efe6d6";g.fillRect(x,gy-bh-30,bw,bh+30);g.fillStyle="#ddd0bb";g.fillRect(x+bw-14,gy-bh-30,14,bh+30);
+      if(hsh(k+5)>.6){g.fillStyle="#f6f0e4";g.beginPath();g.arc(x+50,gy-bh-30,26,Math.PI,0);g.fill()}
+      g.fillStyle="#2a6fbf";g.fillRect(x+30,gy-58,26,28);g.beginPath();g.arc(x+43,gy-58,13,Math.PI,0);g.fill();
+      g.fillStyle="#6b4f2a";g.fillRect(x+70,gy-bh+10,12,16)});
+    layer(g,w,d*.6,340,(x,k)=>{g.fillStyle="#e7d7b8";g.fillRect(x,gy-44,340,44);g.fillStyle="#cdb68c";for(let a=0;a<4;a++){g.beginPath();g.arc(x+45+a*85,gy-8,24,Math.PI,0);g.fill()}});
+    g.fillStyle="#d7bf92";g.fillRect(0,gy,w,h-gy);g.strokeStyle="rgba(120,90,50,.35)";g.lineWidth=2;layer(g,w,d,46,x=>{g.strokeRect(x,gy+10,40,16);g.strokeRect(x+20,gy+30,40,16)})}
+  else if(th==="road"){sk=g.createLinearGradient(0,0,0,gy);sk.addColorStop(0,"#ff7d4d");sk.addColorStop(.6,"#ffc66b");sk.addColorStop(1,"#ffe2a8");g.fillStyle=sk;g.fillRect(0,0,w,gy);
+    g.fillStyle="rgba(255,240,200,.9)";g.beginPath();g.arc(w*.72,gy-110,34,0,7);g.fill();
+    g.fillStyle="#2f7fb0";g.fillRect(0,gy-70,w,40);g.fillStyle="rgba(255,255,255,.35)";layer(g,w,d*.1,70,x=>g.fillRect(x,gy-55,30,2));
+    layer(g,w,d*.2,420,(x,k)=>{g.fillStyle="#b9865a";g.fillRect(x+60,gy-130,46,100);g.fillRect(x+52,gy-140,62,14);for(let a=0;a<4;a++)g.fillRect(x+52+a*17,gy-150,9,10);g.fillRect(x+120,gy-90,120,60)});
+    layer(g,w,d*.55,210,(x,k)=>{const ph=90+hsh(k)*40;g.strokeStyle="#5a3b1f";g.lineWidth=7;g.beginPath();g.moveTo(x,gy-30);g.quadraticCurveTo(x+8,gy-30-ph/2,x+2,gy-30-ph);g.stroke();
+      g.fillStyle="#2f7a3a";for(let a=0;a<6;a++){const an=a/6*Math.PI*2;g.beginPath();g.ellipse(x+2+Math.cos(an)*22,gy-30-ph+Math.sin(an)*8,26,7,an,0,7);g.fill()}});
+    g.fillStyle="#cfc2a5";g.fillRect(0,gy-30,w,30);g.fillStyle="#4a4a52";g.fillRect(0,gy,w,h-gy);g.fillStyle="#f4f4f4";layer(g,w,d,90,x=>g.fillRect(x,gy+(h-gy)*.45,46,5))}
+  else if(th==="cairo"){sk=g.createLinearGradient(0,0,0,gy);sk.addColorStop(0,"#140d2e");sk.addColorStop(1,"#5a2d5e");g.fillStyle=sk;g.fillRect(0,0,w,gy);
+    g.fillStyle="#fff";for(let i=0;i<40;i++)g.fillRect(hsh(i)*w,hsh(i+40)*gy*.6,1.5,1.5);g.fillStyle="#f6e7c0";g.beginPath();g.arc(w*.2,70,18,0,7);g.fill();
+    layer(g,w,d*.08,520,(x,k)=>{g.fillStyle="#3a2440";g.beginPath();g.moveTo(x,gy-40);g.lineTo(x+130,gy-170);g.lineTo(x+260,gy-40);g.fill();g.beginPath();g.moveTo(x+220,gy-40);g.lineTo(x+310,gy-125);g.lineTo(x+400,gy-40);g.fill()});
+    layer(g,w,d*.4,70,(x,k)=>{const bh=50+hsh(k)*110;g.fillStyle="#22163a";g.fillRect(x,gy-bh,62,bh);g.fillStyle="rgba(255,214,120,.85)";for(let yy=gy-bh+10;yy<gy-14;yy+=16)for(let xx=x+8;xx<x+56;xx+=14)if(hsh(xx*.3+yy)>.55)g.fillRect(xx,yy,6,8)});
+    g.fillStyle="#2a2530";g.fillRect(0,gy,w,h-gy);g.fillStyle="#ffd66b";layer(g,w,d,110,x=>g.fillRect(x,gy+(h-gy)*.45,50,4))}
+  else{const party=th==="party";sk=g.createLinearGradient(0,0,0,gy);sk.addColorStop(0,party?"#1a0410":"#08122a");sk.addColorStop(1,party?"#4a0b1c":"#1d2c52");g.fillStyle=sk;g.fillRect(0,0,w,gy);
+    // projecteurs
+    [w*.15,w*.85].forEach(x=>{g.fillStyle="#555b70";g.fillRect(x-3,70,6,gy*.32-70);g.fillStyle="rgba(255,255,230,.08)";g.beginPath();g.moveTo(x-10,74);g.lineTo(x-160,gy);g.lineTo(x+160,gy);g.closePath();g.fill();g.fillStyle="#fffbe0";rr(g,x-24,62,48,18,3);g.fill()});
+    // tribune
+    const ty=Math.min(gy-150,gy*.36),rows=Math.floor((gy-40-ty)/16);g.fillStyle=party?"#7a0a1e":"#3a3f55";g.fillRect(0,ty,w,gy-30-ty);g.fillStyle=party?"#5a0616":"#2a2e40";g.fillRect(0,ty-8,w,8);
+    layer(g,w,d*.3,14,(x,k)=>{for(let r=0;r<rows;r++){const v=hsh(k*7+r);g.fillStyle=party?(Math.floor((k*.7+r*.3))%4<2?"#e01530":"#fff"):(v<.45?"#d0102e":v<.75?"#fff":"#c9a27a");const bob=Math.sin(ADV.t*8+k+r)*1.5;g.beginPath();g.arc(x+7,ty+10+r*16+bob,4.5,0,7);g.fill()}});
+    if(party){g.fillStyle="rgba(255,255,255,.9)";g.font="900 22px system-ui";g.textAlign="center";layer(g,w,d*.3,360,x=>g.fillText("100 ANS · DIMA NAJM",x+180,ty-10))}
+    g.fillStyle="#d0102e";g.fillRect(0,gy-30,w,30);g.fillStyle="#fff";g.font="800 13px system-ui";g.textAlign="center";layer(g,w,d,180,x=>g.fillText("ALLEZ L'ÉTOILE",x+90,gy-10));
+    g.fillStyle="#2e8b3e";g.fillRect(0,gy,w,h-gy);g.fillStyle="#35994a";layer(g,w,d,120,x=>g.fillRect(x,gy,60,h-gy));g.fillStyle="rgba(255,255,255,.8)";g.fillRect(0,gy+(h-gy)*.5,w,3);
+    if(party){if(Math.random()<.04)ADV.fw.push({x:Math.random()*w,y:30+Math.random()*(ty-60),t:0,c:Math.random()<.6?"255,60,70":"255,255,255"});
+      ADV.fw=ADV.fw.filter(f=>(f.t+=1/60)<1.2);for(const f of ADV.fw){for(let i=0;i<14;i++){const a=i/14*Math.PI*2,r=f.t*60;g.fillStyle=`rgba(${f.c},${1-f.t/1.2})`;g.beginPath();g.arc(f.x+Math.cos(a)*r,f.y+Math.sin(a)*r+f.t*f.t*20,2.5,0,7);g.fill()}}}}
+}
+function drawObst(g,o,x,gy){const w=o.w,h=o.h,y=gy-h;
+  if(o.d==="jar"){g.fillStyle="#b5652e";g.beginPath();g.ellipse(x+w/2,y+h*.55,w/2,h*.45,0,0,7);g.fill();g.fillRect(x+w*.3,y,w*.4,h*.25);g.fillStyle="#8a4a20";g.fillRect(x+w*.25,y,w*.5,5);g.strokeStyle="#e7c08a";g.lineWidth=2;g.beginPath();g.moveTo(x+4,y+h*.55);g.lineTo(x+w-4,y+h*.55);g.stroke()}
+  else if(o.d==="crate"){g.fillStyle="#a8743f";g.fillRect(x,y,w,h);g.strokeStyle="#6e4a22";g.lineWidth=3;g.strokeRect(x+1.5,y+1.5,w-3,h-3);g.beginPath();g.moveTo(x,y);g.lineTo(x+w,y+h);g.moveTo(x+w,y);g.lineTo(x,y+h);g.stroke()}
+  else if(o.d==="cart"){g.fillStyle="#7a5530";g.fillRect(x,y,w,h-12);g.fillStyle="#3d9a44";for(let i=0;i<4;i++){g.beginPath();g.arc(x+8+i*12,y,7,0,7);g.fill()}g.fillStyle="#3b2a18";[x+12,x+w-12].forEach(cx=>{g.beginPath();g.arc(cx,gy-7,7,0,7);g.fill()})}
+  else if(o.d==="cone"){g.fillStyle="#ff7a1a";g.beginPath();g.moveTo(x+w/2,y);g.lineTo(x+w,gy-4);g.lineTo(x,gy-4);g.fill();g.fillStyle="#fff";g.fillRect(x+w*.28,y+h*.45,w*.44,5);g.fillStyle="#333";g.fillRect(x-3,gy-5,w+6,5)}
+  else if(o.d==="barrier"){g.fillStyle="#555";g.fillRect(x+4,y+10,4,h-10);g.fillRect(x+w-8,y+10,4,h-10);for(let i=0;i<6;i++){g.fillStyle=i%2?"#fff":"#d0102e";g.fillRect(x+i*w/6,y+6,w/6+.5,14)}}
+  else if(o.d==="board"){g.fillStyle="#111";rr(g,x,y,w,h,4);g.fill();g.fillStyle=Math.floor(ADV.t*3)%2?"#d0102e":"#fff";g.font="900 12px system-ui";g.textAlign="center";g.fillText("ESS",x+w/2,y+h/2+4)}
+  else if(o.d==="drum"){g.fillStyle="#d0102e";g.fillRect(x,y+6,w,h-6);g.fillStyle="#fff";g.beginPath();g.ellipse(x+w/2,y+6,w/2,6,0,0,7);g.fill();g.strokeStyle="#fff";g.lineWidth=2;g.beginPath();for(let i=0;i<4;i++){g.moveTo(x+i*w/4,y+8);g.lineTo(x+(i+1)*w/4,gy-2)}g.stroke()}
+}
+function drawPlayer(g,x,gy,py,t){const y=gy-py,run=py<=0?Math.sin(t*16):.5,fire=ADV.fire>0;
+  if(ADV.inv>0&&Math.floor(t*14)%2)return;
+  if(fire){const gl=g.createRadialGradient(x,y-34,4,x,y-34,52);gl.addColorStop(0,"rgba(255,180,60,.55)");gl.addColorStop(1,"rgba(255,60,30,0)");g.fillStyle=gl;g.beginPath();g.arc(x,y-34,52,0,7);g.fill()}
+  g.fillStyle="rgba(0,0,0,.25)";g.beginPath();g.ellipse(x,gy+2,16*(1-Math.min(py,140)/280),4,0,0,7);g.fill();
+  g.lineCap="round";g.strokeStyle="#1d1d2a";g.lineWidth=6;
+  g.beginPath();g.moveTo(x-3,y-22);g.lineTo(x-3+run*9,y-2);g.moveTo(x+3,y-22);g.lineTo(x+3-run*9,y-2);g.stroke();
+  // écharpe
+  g.lineWidth=5;for(let i=0;i<5;i++){g.strokeStyle=i%2?"#fff":"#d0102e";g.beginPath();g.moveTo(x-4-i*6,y-44+Math.sin(t*12+i)*3);g.lineTo(x-10-i*6,y-43+Math.sin(t*12+i+1)*3);g.stroke()}
+  g.fillStyle="#d0102e";rr(g,x-11,y-48,22,28,6);g.fill();g.fillStyle="#fff";starP(g,x,y-35,6,2.5);g.fill();
+  g.strokeStyle="#c68b59";g.lineWidth=5;g.beginPath();g.moveTo(x+8,y-42);g.lineTo(x+15,y-30-run*6);g.moveTo(x-8,y-42);g.lineTo(x-14,y-30+run*6);g.stroke();
+  if(fire){g.fillStyle="#ff4b1f";g.beginPath();g.arc(x+16,y-60,6+Math.sin(t*30)*2,0,7);g.fill();g.strokeStyle="#777";g.lineWidth=3;g.beginPath();g.moveTo(x+15,y-30);g.lineTo(x+16,y-55);g.stroke()}
+  g.fillStyle="#c68b59";g.beginPath();g.arc(x,y-58,10,0,7);g.fill();g.fillStyle="#2a1a10";g.beginPath();g.arc(x,y-61,10,Math.PI*1.05,Math.PI*1.95);g.fill();
+  g.fillStyle="#111";g.fillRect(x+4,y-59,2.5,2.5)}
+function drawA(dt){const g=ADV.g;if(!g)return;const w=ADV.w,h=ADV.h,gy=h*.76,c=CHAPS[ADV.ci],d=ADV.dist,px=w*.24;
+  g.save();if(ADV.shake>0)g.translate((Math.random()-.5)*8,(Math.random()-.5)*6);
+  drawBg(g,w,h,gy,c.theme,d);
+  for(const o of ADV.objs){const sx=px+(o.x-d);if(sx<-80||sx>w+80)continue;
+    if(o.k==="o"){if(o.done){const k=Math.min(1,(ADV.t-o.smash)*3);g.globalAlpha=1-k;g.save();g.translate(sx+o.w/2,gy-o.h/2);g.rotate(k*2);g.translate(-(sx+o.w/2),-(gy-o.h/2)-k*40);drawObst(g,o,sx,gy);g.restore();g.globalAlpha=1}else drawObst(g,o,sx,gy)}
+    else if(o.k==="s"&&!o.done){const bob=Math.sin(ADV.t*5+o.x)*3;g.fillStyle="#ffc94a";g.strokeStyle="#a86a00";g.lineWidth=1.5;starP(g,sx,gy-o.y+bob,11,4.6);g.fill();g.stroke()}
+    else if(o.k==="f"&&!o.done){const y=gy-o.y,gl=g.createRadialGradient(sx,y-10,2,sx,y-10,26);gl.addColorStop(0,"rgba(255,210,120,.95)");gl.addColorStop(1,"rgba(255,60,30,0)");g.fillStyle=gl;g.beginPath();g.arc(sx,y-10,26,0,7);g.fill();g.fillStyle="#666";g.fillRect(sx-2,y-6,4,22)}
+    else if(o.k==="g"){g.fillStyle="#fff";g.fillRect(sx-4,gy-170,8,170);g.fillRect(sx+116,gy-170,8,170);g.fillStyle="#d0102e";g.fillRect(sx-4,gy-176,128,40);g.fillStyle="#fff";g.font="900 17px system-ui";g.textAlign="center";g.fillText("ARRIVÉE ★",sx+60,gy-150)}}
+  drawPlayer(g,px,gy,ADV.py,ADV.t);
+  if(ADV.fire>0){g.fillStyle="rgba(255,90,40,.12)";g.fillRect(0,0,w,h)}
+  g.restore()}
+
+window.ESS_pause=()=>{if(cur==="level")pauseAdv();if(cur==="rythme"&&R.run){stopRythme(true);readyRythme()}if(cur==="ambiance")stopAmbiance();try{$("#player").pause()}catch(e){}};
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(cur==="level")pauseAdv();if(cur==="rythme"&&R.run)stopRythme(true),readyRythme();if(cur==="ambiance")stopAmbiance()}});
+const h=(location.hash||"").slice(1);if(["quiz","rythme","ambiance","histoire","aventure"].includes(h))go(h);
 </script>
 </body>
 </html>
