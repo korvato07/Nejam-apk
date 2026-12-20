@@ -170,7 +170,8 @@ input[type=file]{display:none}
 <section class="screen" id="s-aventure">
   <div class="top"><button class="back" data-go="menu">←</button><h2>L'Aventure</h2><span class="pill" id="advtot">0 ⭐</span></div>
   <div class="wrap" style="margin-top:12px">
-    <p style="margin:0;color:var(--muted);line-height:1.45">Tu es un supporter de l'Étoile. Cours à travers un siècle d'histoire, saute les obstacles, ramasse les étoiles et attrape les fumigènes pour tout renverser !</p>
+    <p style="margin:0;color:var(--muted);line-height:1.45">Incarne le héros de l'Étoile. Cours à travers un siècle d'histoire, saute les obstacles, ramasse les étoiles et attrape les fumigènes pour tout renverser !</p>
+    <img id="advhero" src="img/mascotte.png" alt="La mascotte de l'Étoile" style="display:none;height:170px;align-self:center;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))" onerror="this.remove()">
     <div id="chaplist" style="display:flex;flex-direction:column;gap:12px"></div>
   </div>
 </section>
@@ -182,6 +183,7 @@ input[type=file]{display:none}
     <div class="ahud"><span id="a-hearts">❤️❤️❤️</span><span id="a-stars">⭐ 0</span></div>
     <div class="aprog"><i id="a-prog"></i></div>
     <div id="aover"></div>
+    <audio id="bgm" loop preload="none"></audio>
   </div>
 </section>
 
@@ -500,39 +502,67 @@ function renderTL(){const box=$("#tl");if(box.children.length)return;TL.forEach(
 
 /* ============ L'AVENTURE DU SUPPORTER (course à travers l'histoire) ============ */
 const CHAPS=[
- {y:"1925",t:"Les ruelles de la médina",theme:"medina",speed:240,len:3400,
+ {y:"1925",t:"Les ruelles de la médina",theme:"medina",speed:240,len:3400,song:"hymne-ess.mp3",
   intro:"Sousse, mai 1925. Les fondateurs se réunissent dans la médina pour créer un club qui représentera tout le Sahel. Cours à travers les ruelles et arrive à temps à l'assemblée !",
   outro:"Le 11 mai 1925, l'Étoile Sportive du Sahel est née. Son nom a été choisi pour représenter toute la région, pas seulement Sousse.",
   q:["Quelles étaient les couleurs du club à sa fondation ?",["Vert et blanc","Rouge et blanc","Bleu et blanc"]]},
- {y:"1995",t:"Le premier sacre africain",theme:"road",speed:270,len:3800,
+ {y:"1995",t:"Le premier sacre africain",theme:"road",speed:255,len:3600,song:"br-passion-magique.mp3",
   intro:"1995 : l'Étoile part à la conquête de l'Afrique. Longe la corniche et rejoins le stade avant le coup d'envoi, la tribune t'attend !",
   outro:"En 1995, l'Étoile remporte la Coupe de la CAF, son tout premier trophée continental. Le début d'une longue histoire africaine.",
   q:["Quel trophée l'Étoile gagne-t-elle en 1995 ?",["La Coupe de la CAF","La Ligue des champions","La Supercoupe d'Afrique"]]},
- {y:"2007",t:"La nuit du Caire",theme:"cairo",speed:300,len:4200,
+ {y:"1997",t:"Le virage du doublé",theme:"virage",opt:{day:true},speed:270,len:3800,song:"br01-nostalgie.mp3",
+  intro:"1997 : l'Étoile vise le championnat et une coupe d'Afrique la même saison. Le virage est plein à craquer : traverse-le en chantant !",
+  outro:"En 1997, l'Étoile réalise le doublé : championne de Tunisie et vainqueur de la Coupe d'Afrique des vainqueurs de coupe.",
+  q:["Quel doublé l'Étoile réalise-t-elle en 1997 ?",["Championnat + Coupe des vainqueurs de coupe","Championnat + Ligue des champions","Coupe de Tunisie + Supercoupe"]]},
+ {y:"2003",t:"Le virage en feu",theme:"virage",opt:{smoke:true},speed:285,len:4000,song:"br-passion-magique.mp3",
+  intro:"2003 : nouvelle finale africaine. Le virage allume ses fumigènes, fonce à travers la fumée rouge !",
+  outro:"En 2003, l'Étoile gagne sa deuxième Coupe des vainqueurs de coupe, six ans après la première.",
+  q:["Quelle coupe l'Étoile gagne-t-elle pour la 2e fois en 2003 ?",["La Coupe des vainqueurs de coupe","La Ligue des champions","La Coupe de la CAF"]]},
+ {y:"2006",t:"Les oliviers du Sahel",theme:"olive",speed:295,len:4100,song:"hymne-ess.mp3",
+  intro:"2006 : de village en village, tout le Sahel prend la route pour soutenir l'Étoile. Traverse les oliveraies jusqu'au stade !",
+  outro:"En 2006, l'Étoile remporte pour la première fois la Coupe de la Confédération de la CAF.",
+  q:["Quel trophée l'Étoile gagne-t-elle pour la première fois en 2006 ?",["La Coupe de la Confédération","La Supercoupe d'Afrique","La Coupe des vainqueurs de coupe"]]},
+ {y:"2007",t:"La nuit du Caire",theme:"cairo",speed:305,len:4300,song:"br01-nostalgie.mp3",
   intro:"2007, Le Caire. Finale retour de la Ligue des champions face à Al Ahly. Traverse la ville de nuit pour rejoindre le stade !",
-  outro:"Victoire 3-1 au Caire : l'Étoile est championne d'Afrique. La même année, elle devient le premier club tunisien à disputer la Coupe du monde des clubs, au Japon.",
+  outro:"Victoire 3-1 au Caire : l'Étoile est championne d'Afrique pour la première fois de son histoire.",
   q:["Quel score en finale retour au Caire ?",["3-1 pour l'Étoile","1-0 pour l'Étoile","2-2"]]},
- {y:"2015",t:"Finale à Sousse",theme:"stadium",speed:320,len:4400,
+ {y:"2007",t:"Cap sur le Japon",theme:"japan",speed:315,len:4400,song:"br-passion-magique.mp3",
+  intro:"Fin 2007, l'Étoile s'envole pour la Coupe du monde des clubs. Cours dans les rues illuminées pour rejoindre le stade !",
+  outro:"L'Étoile devient le premier club tunisien à disputer la Coupe du monde des clubs de la FIFA.",
+  q:["Dans quel pays se jouait la Coupe du monde des clubs 2007 ?",["Au Japon","Aux Émirats arabes unis","Au Maroc"]]},
+ {y:"2008",t:"Soir de Supercoupe",theme:"virage",speed:325,len:4500,song:"br01-nostalgie.mp3",
+  intro:"2008 : l'Étoile joue la Supercoupe d'Afrique. Le virage chante toute la nuit, cours le long de la tribune !",
+  outro:"En 2008, l'Étoile soulève sa deuxième Supercoupe d'Afrique, dix ans après la première.",
+  q:["En quelle année l'Étoile a-t-elle gagné sa première Supercoupe ?",["1998","2003","1995"]]},
+ {y:"2015",t:"Finale à Sousse",theme:"stadium",speed:335,len:4700,song:"br-passion-magique.mp3",
   intro:"2015, Stade olympique de Sousse. Finale retour de la Coupe de la Confédération. Fais le tour de la pelouse et pousse l'équipe vers le titre !",
   outro:"Victoire 1-0 face aux Orlando Pirates : 9e titre continental. L'Étoile devient le seul club à avoir gagné toutes les compétitions africaines.",
   q:["Contre qui l'Étoile gagne-t-elle la finale 2015 ?",["Orlando Pirates","Al Ahly","TP Mazembe"]]},
- {y:"2025",t:"Le centenaire",theme:"party",speed:345,len:4800,
-  intro:"2025 : l'Étoile fête ses 100 ans ! Fais le tour du stade, ramasse un maximum d'étoiles et allume le plus grand craquage de l'histoire.",
+ {y:"2025",t:"Le centenaire",theme:"party",speed:350,len:5000,song:"hymne-ess.mp3",
+  intro:"2025 : l'Étoile fête ses 100 ans ! Fais le tour du stade au son de l'hymne, ramasse un maximum d'étoiles et allume le plus grand craquage de l'histoire.",
   outro:"Un siècle de gloire : 11 championnats, 10 Coupes de Tunisie et tous les trophées africains. Dima Najm !",
   q:["Combien de championnats de Tunisie compte l'Étoile ?",["11","5","20"]]}
 ];
+// mascotte (fichier fourni dans l'APK) ; sinon supporter dessiné
+const MASCOT=new Image();MASCOT.ok=false;MASCOT.onload=()=>{MASCOT.ok=true;try{renderChaps()}catch(e){}};MASCOT.onerror=()=>{};MASCOT.src="img/mascotte.png";
+// musique de fond : enregistrements de l'APK si présents, sinon chœur synthétisé
+function hasSong(f){return Array.isArray(window.ESS_PLAYLIST)&&window.ESS_PLAYLIST.some(p=>p.file===f)}
+function bgmStart(c){const a=$("#bgm");if(c.song&&hasSong(c.song)){seqStop();if(!a.src.endsWith(c.song)){a.src="audio/"+c.song;a.currentTime=0}a.volume=.85;a.play().catch(()=>{});return true}
+  Seq.drums=true;Seq.chant=CHANTS[ADV.ci%CHANTS.length];Seq.chantVol=.5;seqStart(Seq.chant.bpm);return false}
+function bgmStop(){try{$("#bgm").pause()}catch(e){}}
 const ADV={run:false,ci:0,raf:0,objs:[],dist:0,py:0,vy:0,jumps:0,hearts:3,stars:0,inv:0,fire:0,t:0,last:0,w:0,h:0,g:null,shake:0,fw:[]};
-const advSave=()=>store.get("ess_adv",{unl:1,best:[]});
+const advSave=()=>store.get("ess_adv2",{unl:1,best:[]});
 function hsh(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
 function renderChaps(){
   const s=advSave(),box=$("#chaplist");box.innerHTML="";
   CHAPS.forEach((c,i)=>{const lock=i>=s.unl,b=document.createElement("button");b.className="btn"+(i%2?" white":"")+(lock?" locked":"");
     const best=s.best[i]||0;b.innerHTML=`<span class="ic" style="font-size:18px;font-weight:900;width:52px">${c.y}</span><span>${c.t}<span class="sub">${lock?"🔒 Termine le chapitre précédent":"⭐ Record : "+best+" étoiles"}</span></span>`;
     b.onclick=()=>{if(lock){SFX.bad();return}ac();openLevel(i)};box.appendChild(b)});
+  {const hero=$("#advhero");if(hero)hero.style.display=MASCOT.ok?"block":"none"}
   const tot=s.best.reduce((a,b)=>a+(b||0),0);$("#advtot").textContent=tot+" ⭐";
 }
 function openLevel(i){go("level");$("#lvl-title").textContent=CHAPS[i].y;ADV.ci=i;const c=CHAPS[i];sizeA();ADV.objs=genLevel(c);ADV.dist=0;ADV.py=0;drawA(0);
-  advOver(`<div style="font-size:15px;letter-spacing:3px;color:var(--gold);font-weight:800">CHAPITRE ${i+1} · ${c.y}</div><h2>${c.t}</h2><p style="margin:0;max-width:330px;line-height:1.5;color:var(--muted)">${c.intro}</p><p style="margin:0;font-size:13px;opacity:.7">Tape l'écran pour sauter · tape 2 fois pour un double saut</p>`,[["▶ C'est parti !",startAdv]])}
+  advOver(`${MASCOT.ok?'<img src="img/mascotte.png" alt="" style="height:110px">':''}<div style="font-size:15px;letter-spacing:3px;color:var(--gold);font-weight:800">CHAPITRE ${i+1} / ${CHAPS.length} · ${c.y}</div><h2>${c.t}</h2><p style="margin:0;max-width:330px;line-height:1.5;color:var(--muted)">${c.intro}</p><p style="margin:0;font-size:13px;opacity:.7">Tape l'écran pour sauter · tape 2 fois pour un double saut</p>`,[["▶ C'est parti !",startAdv]])}
 function advOver(html,btns){const o=$("#aover");o.innerHTML=html;const row=document.createElement("div");row.style.cssText="display:flex;flex-direction:column;gap:10px;min-width:220px";
   btns.forEach(([t,f,cls])=>{const b=document.createElement("button");b.className="btn small"+(cls?" "+cls:"");b.textContent=t;b.onclick=e=>{e.stopPropagation();f()};row.appendChild(b)});o.appendChild(row);o.style.display="flex"}
 function sizeA(){const cv=$("#acv"),d=Math.min(2,devicePixelRatio||1),r=cv.getBoundingClientRect();cv.width=r.width*d;cv.height=r.height*d;ADV.g=cv.getContext("2d");ADV.g.setTransform(d,0,0,d,0,0);ADV.w=r.width;ADV.h=r.height}
@@ -542,7 +572,10 @@ const OBST={
  road:[{w:26,h:36,d:"cone"},{w:46,h:40,d:"barrier"},{w:40,h:32,d:"crate"}],
  cairo:[{w:26,h:36,d:"cone"},{w:46,h:40,d:"barrier"},{w:30,h:38,d:"jar"}],
  stadium:[{w:56,h:32,d:"board"},{w:26,h:36,d:"cone"},{w:46,h:40,d:"barrier"}],
- party:[{w:56,h:32,d:"board"},{w:46,h:40,d:"barrier"},{w:34,h:46,d:"drum"}]
+ party:[{w:56,h:32,d:"board"},{w:46,h:40,d:"barrier"},{w:34,h:46,d:"drum"}],
+ virage:[{w:34,h:46,d:"drum"},{w:56,h:32,d:"board"},{w:46,h:40,d:"barrier"}],
+ olive:[{w:40,h:32,d:"crate"},{w:30,h:38,d:"jar"},{w:54,h:30,d:"cart"}],
+ japan:[{w:26,h:36,d:"cone"},{w:46,h:40,d:"barrier"},{w:40,h:32,d:"crate"}]
 };
 function genLevel(c){const o=[],sp=c.speed,types=OBST[c.theme];let x=620,n=0;
   while(x<c.len-350){const r=Math.random();
@@ -557,12 +590,12 @@ function genLevel(c){const o=[],sp=c.speed,types=OBST[c.theme];let x=620,n=0;
   o.push({k:"g",x:c.len});return o}
 function startAdv(){const c=CHAPS[ADV.ci];$("#aover").style.display="none";
   Object.assign(ADV,{run:true,dist:0,py:0,vy:0,jumps:0,hearts:3,stars:0,inv:0,fire:0,t:0,last:performance.now(),fw:[]});ADV.objs=genLevel(c);
-  Seq.drums=true;Seq.chant=CHANTS[ADV.ci%CHANTS.length];Seq.chantVol=.5;Seq.cStart=0;seqStop();Seq.drums=true;Seq.chant=CHANTS[ADV.ci%CHANTS.length];Seq.chantVol=.5;seqStart(Seq.chant.bpm);
-  setCrowd(.3);updA();cancelAnimationFrame(ADV.raf);ADV.raf=requestAnimationFrame(loopA)}
-function stopAdv(){ADV.run=false;cancelAnimationFrame(ADV.raf);seqStop();if(A.ctx)setCrowd(0)}
-function pauseAdv(){if(!ADV.run)return;ADV.run=false;cancelAnimationFrame(ADV.raf);seqStop();if(A.ctx)setCrowd(0);
+  seqStop();Seq.cStart=0;const rec=bgmStart(c);
+  setCrowd(rec?.18:.3);updA();cancelAnimationFrame(ADV.raf);ADV.raf=requestAnimationFrame(loopA)}
+function stopAdv(){ADV.run=false;cancelAnimationFrame(ADV.raf);seqStop();bgmStop();if(A.ctx)setCrowd(0)}
+function pauseAdv(){if(!ADV.run)return;ADV.run=false;cancelAnimationFrame(ADV.raf);seqStop();bgmStop();if(A.ctx)setCrowd(0);
   advOver('<h2>Pause</h2><p style="margin:0;color:var(--muted)">La tribune t\'attend.</p>',[["▶ Reprendre",resumeAdv],["Chapitres",()=>go("aventure"),"ghost"]])}
-function resumeAdv(){$("#aover").style.display="none";ADV.run=true;ADV.last=performance.now();Seq.drums=true;Seq.chant=CHANTS[ADV.ci%CHANTS.length];Seq.chantVol=.5;seqStart(Seq.chant.bpm);setCrowd(.3);ADV.raf=requestAnimationFrame(loopA)}
+function resumeAdv(){$("#aover").style.display="none";ADV.run=true;ADV.last=performance.now();const rec=bgmStart(CHAPS[ADV.ci]);setCrowd(rec?.18:.3);ADV.raf=requestAnimationFrame(loopA)}
 function jumpA(){if(!ADV.run)return;const c=ac();
   if(ADV.py<=0.5){ADV.vy=790;ADV.jumps=1;tone(c.currentTime,{f0:320,f1:640,dur:.14,vol:.25,type:"triangle"})}
   else if(ADV.jumps<2){ADV.vy=700;ADV.jumps=2;tone(c.currentTime,{f0:480,f1:900,dur:.14,vol:.22,type:"triangle"})}}
@@ -580,12 +613,12 @@ function loopA(now){if(!ADV.run)return;const dt=Math.min(.05,(now-ADV.last)/1000
     else if(o.k==="g"&&dx<=0){winAdv();return}}
   updA();drawA(dt);ADV.raf=requestAnimationFrame(loopA)}
 function loseAdv(){stopAdv();advOver('<div style="font-size:44px">📣</div><h2>Le virage croit en toi !</h2><p style="margin:0;color:var(--muted)">Tu as perdu tes 3 cœurs. Relève-toi et repars, les supporters chantent pour toi.</p>',[["↻ Réessayer",startAdv],["Chapitres",()=>go("aventure"),"ghost"]])}
-function winAdv(){ADV.run=false;cancelAnimationFrame(ADV.raf);seqStop();setCrowd(.6);craquage();const c=CHAPS[ADV.ci],i=ADV.ci;
+function winAdv(){ADV.run=false;cancelAnimationFrame(ADV.raf);seqStop();try{$("#bgm").volume=.35}catch(e){}setCrowd(.6);craquage();const c=CHAPS[ADV.ci],i=ADV.ci;
   const opts=shuffle(c.q[1].map((t,k)=>({t,ok:k===0})));
   advOver(`<div style="font-size:15px;letter-spacing:3px;color:var(--gold);font-weight:800">${c.y} · ARRIVÉE !</div><h2>⭐ ${ADV.stars} étoiles</h2><p style="margin:0;max-width:330px;line-height:1.5">${c.outro}</p><p style="margin:6px 0 0;font-weight:800">Question bonus (+5 ⭐) : ${c.q[0]}</p>`,
     opts.map(o=>[o.t,()=>answerAdv(o.ok,c),"ghost"]));drawA(0)}
 function answerAdv(ok,c){const i=ADV.ci;if(ok){ADV.stars+=5;SFX.good();flare(20)}else SFX.bad();
-  const s=advSave();s.best[i]=Math.max(s.best[i]||0,ADV.stars);if(i+1<CHAPS.length)s.unl=Math.max(s.unl,i+2);else s.unl=CHAPS.length;store.set("ess_adv",s);setCrowd(.2);
+  const s=advSave();s.best[i]=Math.max(s.best[i]||0,ADV.stars);if(i+1<CHAPS.length)s.unl=Math.max(s.unl,i+2);else s.unl=CHAPS.length;store.set("ess_adv2",s);setCrowd(.2);
   const last=i+1>=CHAPS.length;const msg=(ok?"✅ Bonne réponse ! ":"❌ La bonne réponse : <b>"+c.q[1][0]+"</b>. ")+`Total : <b>${ADV.stars} ⭐</b>`;
   advOver(`<h2>${ok?"Bravo, vrai Étoilé !":"Presque !"}</h2><p style="margin:0;max-width:320px;line-height:1.5">${msg}</p>`+(last?'<p style="margin:0;color:var(--gold);font-weight:800">🏆 Tu as traversé 100 ans d\'histoire de l\'Étoile !</p>':""),
     last?[["↻ Rejouer le centenaire",startAdv],["Chapitres",()=>go("aventure"),"ghost"]]:[["Chapitre suivant →",()=>openLevel(i+1)],["Chapitres",()=>go("aventure"),"ghost"]])}
@@ -596,7 +629,7 @@ addEventListener("keydown",e=>{if(cur==="level"&&(e.key===" "||e.key==="ArrowUp"
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 function starP(g,x,y,R,r){g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r:R;g.lineTo(x+q*Math.cos(a),y+q*Math.sin(a))}g.closePath()}
 function layer(g,w,off,step,fn){const s=Math.floor(off/step)-1;for(let k=s;k<s+Math.ceil(w/step)+3;k++)fn(k*step-off,k)}
-function drawBg(g,w,h,gy,th,d){
+function drawBg(g,w,h,gy,th,d,c){
   let sk;
   if(th==="medina"){sk=g.createLinearGradient(0,0,0,gy);sk.addColorStop(0,"#7cc6f2");sk.addColorStop(1,"#fbeed2");g.fillStyle=sk;g.fillRect(0,0,w,gy);
     g.fillStyle="rgba(255,255,255,.7)";layer(g,w,d*.05,260,(x,k)=>{g.beginPath();g.ellipse(x+80,50+hsh(k)*40,46,14,0,0,7);g.fill()});
@@ -619,6 +652,49 @@ function drawBg(g,w,h,gy,th,d){
     layer(g,w,d*.08,520,(x,k)=>{g.fillStyle="#3a2440";g.beginPath();g.moveTo(x,gy-40);g.lineTo(x+130,gy-170);g.lineTo(x+260,gy-40);g.fill();g.beginPath();g.moveTo(x+220,gy-40);g.lineTo(x+310,gy-125);g.lineTo(x+400,gy-40);g.fill()});
     layer(g,w,d*.4,70,(x,k)=>{const bh=50+hsh(k)*110;g.fillStyle="#22163a";g.fillRect(x,gy-bh,62,bh);g.fillStyle="rgba(255,214,120,.85)";for(let yy=gy-bh+10;yy<gy-14;yy+=16)for(let xx=x+8;xx<x+56;xx+=14)if(hsh(xx*.3+yy)>.55)g.fillRect(xx,yy,6,8)});
     g.fillStyle="#2a2530";g.fillRect(0,gy,w,h-gy);g.fillStyle="#ffd66b";layer(g,w,d,110,x=>g.fillRect(x,gy+(h-gy)*.45,50,4))}
+  else if(th==="virage"){const o=c.opt||{},day=!!o.day,smoke=!!o.smoke;
+    sk=g.createLinearGradient(0,0,0,gy);if(day){sk.addColorStop(0,"#5fb0e6");sk.addColorStop(1,"#d8eefa")}else{sk.addColorStop(0,"#07081a");sk.addColorStop(1,smoke?"#4a0a14":"#26102a")}g.fillStyle=sk;g.fillRect(0,0,w,gy);
+    const top=gy*.2,bot=gy-36,rows=Math.floor((bot-top-8)/15);
+    // structure du virage (gradins inclinés)
+    g.fillStyle=day?"#8a1020":"#5c0a18";g.beginPath();g.moveTo(0,top+30);g.quadraticCurveTo(w/2,top-24,w,top+30);g.lineTo(w,bot);g.lineTo(0,bot);g.closePath();g.fill();
+    g.fillStyle=day?"#c9ccd6":"#2a2c3a";g.fillRect(0,top+10,w,6);
+    layer(g,w,d*.3,13,(x,k)=>{for(let r=0;r<rows;r++){const yy=top+34+r*15;if(yy>bot-6)break;const v=hsh(k*13+r),jump=Math.max(0,Math.sin(ADV.t*9+k*.5+r*.8))*3;
+      g.fillStyle=v<.5?"#e0142f":v<.85?"#fff":"#1d1d2a";g.beginPath();g.arc(x+6,yy-jump,4.6,0,7);g.fill();
+      if(v>.7&&r%2){g.strokeStyle=g.fillStyle;g.lineWidth=2;g.beginPath();g.moveTo(x+6,yy-4-jump);g.lineTo(x+8,yy-13-jump);g.stroke()}}});
+    // drapeaux géants
+    layer(g,w,d*.3,190,(x,k)=>{const px=x+40,py=top+20+hsh(k)*40;g.strokeStyle="#ddd";g.lineWidth=2;g.beginPath();g.moveTo(px,py+70);g.lineTo(px,py);g.stroke();
+      const col=k%2?"#fff":"#d0102e",col2=k%2?"#d0102e":"#fff";g.fillStyle=col;g.beginPath();g.moveTo(px,py);
+      for(let i=0;i<=8;i++)g.lineTo(px+i*7,py+Math.sin(ADV.t*6+i*.7+k)*5);for(let i=8;i>=0;i--)g.lineTo(px+i*7,py+34+Math.sin(ADV.t*6+i*.7+k)*5);g.closePath();g.fill();
+      g.fillStyle=col2;starP(g,px+28,py+17+Math.sin(ADV.t*6+2.8+k)*5,8,3.4);g.fill()});
+    // fumigènes
+    if(smoke||!day){layer(g,w,d*.3,230,(x,k)=>{if(!smoke&&hsh(k+2)<.55)return;const fx=x+100,fy=bot-20-hsh(k)*rows*8;
+      for(let i=0;i<5;i++){const tt=(ADV.t*.6+i/5+hsh(k))%1,rr_=18+tt*60;g.fillStyle=`rgba(230,40,50,${(1-tt)*(smoke?.32:.18)})`;g.beginPath();g.arc(fx+Math.sin(tt*3+k)*20,fy-tt*110,rr_,0,7);g.fill()}
+      const fl=g.createRadialGradient(fx,fy,1,fx,fy,16);fl.addColorStop(0,"rgba(255,240,200,1)");fl.addColorStop(.4,"rgba(255,80,40,.9)");fl.addColorStop(1,"rgba(255,40,20,0)");g.fillStyle=fl;g.beginPath();g.arc(fx,fy,16+Math.sin(ADV.t*40+k)*3,0,7);g.fill()})}
+    if(smoke){g.fillStyle="rgba(200,20,30,.14)";g.fillRect(0,0,w,gy)}
+    // grillage + banderoles
+    g.strokeStyle=day?"rgba(60,60,70,.35)":"rgba(200,200,210,.18)";g.lineWidth=1;layer(g,w,d*.55,12,x=>{g.beginPath();g.moveTo(x,bot-70);g.lineTo(x,bot);g.stroke()});
+    const BAN=["BRIGADE ROUGE","DIMA NAJM","HAMRA W BIDHA","DEPUIS 1925","ALLEZ L'ÉTOILE"];
+    layer(g,w,d*.55,250,(x,k)=>{const t=BAN[((k%BAN.length)+BAN.length)%BAN.length],red=k%2===0;g.fillStyle=red?"#d0102e":"#fff";g.fillRect(x+8,bot-30,232,26);g.fillStyle=red?"#fff":"#d0102e";g.font="900 14px system-ui";g.textAlign="center";g.fillText(t,x+124,bot-12)});
+    // piste d'athlétisme
+    g.fillStyle="#9c3b2e";g.fillRect(0,gy-36,w,h-gy+36);g.fillStyle="rgba(255,255,255,.75)";[gy,gy+(h-gy)*.4,gy+(h-gy)*.8].forEach(yy=>g.fillRect(0,yy,w,2))}
+  else if(th==="olive"){sk=g.createLinearGradient(0,0,0,gy);sk.addColorStop(0,"#69b8ec");sk.addColorStop(1,"#f4ecd0");g.fillStyle=sk;g.fillRect(0,0,w,gy);
+    g.fillStyle="#fff6c8";g.beginPath();g.arc(w*.8,70,26,0,7);g.fill();
+    layer(g,w,d*.08,300,(x,k)=>{g.fillStyle="#c9b98a";g.beginPath();g.moveTo(x-60,gy-40);g.quadraticCurveTo(x+150,gy-140-hsh(k)*60,x+360,gy-40);g.fill()});
+    layer(g,w,d*.25,260,(x,k)=>{g.fillStyle="#a7a86a";g.beginPath();g.moveTo(x-40,gy-20);g.quadraticCurveTo(x+130,gy-90,x+300,gy-20);g.fill();
+      if(hsh(k+4)>.6){g.fillStyle="#f6f2e8";g.fillRect(x+110,gy-78,60,40);g.fillStyle="#2a6fbf";g.fillRect(x+132,gy-60,14,22)}});
+    layer(g,w,d*.5,110,(x,k)=>{const th_=50+hsh(k)*20;g.strokeStyle="#6b5134";g.lineWidth=6;g.beginPath();g.moveTo(x+50,gy-14);g.quadraticCurveTo(x+40,gy-14-th_/2,x+52,gy-14-th_);g.stroke();
+      g.fillStyle="#7d8f5a";for(let i=0;i<6;i++){g.beginPath();g.arc(x+52+Math.cos(i)*20,gy-14-th_-6+Math.sin(i*1.7)*10,16,0,7);g.fill()}
+      g.fillStyle="#2f3a24";for(let i=0;i<5;i++)g.fillRect(x+36+hsh(k*5+i)*32,gy-24-th_+hsh(i+k)*20,3,3)});
+    g.fillStyle="#c78a55";g.fillRect(0,gy-14,w,h-gy+14);g.fillStyle="rgba(120,70,30,.3)";layer(g,w,d,60,(x,k)=>g.fillRect(x+hsh(k)*40,gy+10+hsh(k+1)*(h-gy-20),14,3))}
+  else if(th==="japan"){sk=g.createLinearGradient(0,0,0,gy);sk.addColorStop(0,"#0b1030");sk.addColorStop(1,"#3a1d52");g.fillStyle=sk;g.fillRect(0,0,w,gy);
+    g.fillStyle="#fff";for(let i=0;i<30;i++)g.fillRect(hsh(i+7)*w,hsh(i+77)*gy*.5,1.5,1.5);
+    let fx=w*.72-(d*.03)%(w*1.7);if(fx<-w*.4)fx+=w*1.7;const fp=gy-330;g.fillStyle="#2b2a55";g.beginPath();g.moveTo(fx-280,gy-40);g.lineTo(fx-40,fp);g.lineTo(fx+40,fp);g.lineTo(fx+280,gy-40);g.fill();
+    g.fillStyle="#e8ecf6";g.beginPath();g.moveTo(fx-80,fp+48);g.lineTo(fx-40,fp);g.lineTo(fx+40,fp);g.lineTo(fx+80,fp+48);g.lineTo(fx+34,fp+60);g.lineTo(fx,fp+42);g.lineTo(fx-34,fp+60);g.fill();
+    layer(g,w,d*.4,64,(x,k)=>{const bh=70+hsh(k)*150;g.fillStyle="#181433";g.fillRect(x,gy-bh,58,bh);
+      g.fillStyle="rgba(150,220,255,.5)";for(let yy=gy-bh+8;yy<gy-10;yy+=12)for(let xx=x+6;xx<x+52;xx+=10)if(hsh(xx*.7+yy*.3)>.6)g.fillRect(xx,yy,5,6);
+      if(hsh(k+11)>.55){const nc=hsh(k+12)>.5?"#ff3fa4":"#35e0ff";g.fillStyle=nc;g.shadowColor=nc;g.shadowBlur=12;g.fillRect(x+10,gy-bh+16,12,46);g.shadowBlur=0}});
+    layer(g,w,d*.7,520,(x,k)=>{g.fillStyle="#d81f2a";g.fillRect(x+40,gy-120,10,100);g.fillRect(x+130,gy-120,10,100);g.fillRect(x+24,gy-126,132,10);g.fillRect(x+34,gy-104,112,7)});
+    g.fillStyle="#1b1a2a";g.fillRect(0,gy,w,h-gy);g.fillStyle="#ff3fa4";g.shadowColor="#ff3fa4";g.shadowBlur=10;g.fillRect(0,gy,w,2);g.shadowBlur=0;g.fillStyle="#35e0ff";layer(g,w,d,120,x=>g.fillRect(x,gy+(h-gy)*.5,50,3))}
   else{const party=th==="party";sk=g.createLinearGradient(0,0,0,gy);sk.addColorStop(0,party?"#1a0410":"#08122a");sk.addColorStop(1,party?"#4a0b1c":"#1d2c52");g.fillStyle=sk;g.fillRect(0,0,w,gy);
     // projecteurs
     [w*.15,w*.85].forEach(x=>{g.fillStyle="#555b70";g.fillRect(x-3,70,6,gy*.32-70);g.fillStyle="rgba(255,255,230,.08)";g.beginPath();g.moveTo(x-10,74);g.lineTo(x-160,gy);g.lineTo(x+160,gy);g.closePath();g.fill();g.fillStyle="#fffbe0";rr(g,x-24,62,48,18,3);g.fill()});
@@ -642,6 +718,10 @@ function drawObst(g,o,x,gy){const w=o.w,h=o.h,y=gy-h;
 }
 function drawPlayer(g,x,gy,py,t){const y=gy-py,run=py<=0?Math.sin(t*16):.5,fire=ADV.fire>0;
   if(ADV.inv>0&&Math.floor(t*14)%2)return;
+  if(MASCOT.ok){const H=104,W=H*MASCOT.width/MASCOT.height,bob=py<=0?Math.abs(Math.sin(t*12))*5:0,rot=py>0?-.12:Math.sin(t*12)*.05;
+    if(fire){const gl=g.createRadialGradient(x,y-42,4,x,y-42,64);gl.addColorStop(0,"rgba(255,180,60,.6)");gl.addColorStop(1,"rgba(255,60,30,0)");g.fillStyle=gl;g.beginPath();g.arc(x,y-42,64,0,7);g.fill()}
+    g.fillStyle="rgba(0,0,0,.28)";g.beginPath();g.ellipse(x,gy+2,22*(1-Math.min(py,140)/280),5,0,0,7);g.fill();
+    g.save();g.translate(x,y-bob);g.rotate(rot);const sq=py>0?1.04:1-bob*.006;g.scale(2-sq,sq);g.shadowColor="rgba(255,255,255,.85)";g.shadowBlur=8;g.drawImage(MASCOT,-W*.55,-H,W,H);g.shadowBlur=0;g.restore();return}
   if(fire){const gl=g.createRadialGradient(x,y-34,4,x,y-34,52);gl.addColorStop(0,"rgba(255,180,60,.55)");gl.addColorStop(1,"rgba(255,60,30,0)");g.fillStyle=gl;g.beginPath();g.arc(x,y-34,52,0,7);g.fill()}
   g.fillStyle="rgba(0,0,0,.25)";g.beginPath();g.ellipse(x,gy+2,16*(1-Math.min(py,140)/280),4,0,0,7);g.fill();
   g.lineCap="round";g.strokeStyle="#1d1d2a";g.lineWidth=6;
@@ -655,7 +735,7 @@ function drawPlayer(g,x,gy,py,t){const y=gy-py,run=py<=0?Math.sin(t*16):.5,fire=
   g.fillStyle="#111";g.fillRect(x+4,y-59,2.5,2.5)}
 function drawA(dt){const g=ADV.g;if(!g)return;const w=ADV.w,h=ADV.h,gy=h*.76,c=CHAPS[ADV.ci],d=ADV.dist,px=w*.24;
   g.save();if(ADV.shake>0)g.translate((Math.random()-.5)*8,(Math.random()-.5)*6);
-  drawBg(g,w,h,gy,c.theme,d);
+  drawBg(g,w,h,gy,c.theme,d,c);
   for(const o of ADV.objs){const sx=px+(o.x-d);if(sx<-80||sx>w+80)continue;
     if(o.k==="o"){if(o.done){const k=Math.min(1,(ADV.t-o.smash)*3);g.globalAlpha=1-k;g.save();g.translate(sx+o.w/2,gy-o.h/2);g.rotate(k*2);g.translate(-(sx+o.w/2),-(gy-o.h/2)-k*40);drawObst(g,o,sx,gy);g.restore();g.globalAlpha=1}else drawObst(g,o,sx,gy)}
     else if(o.k==="s"&&!o.done){const bob=Math.sin(ADV.t*5+o.x)*3;g.fillStyle="#ffc94a";g.strokeStyle="#a86a00";g.lineWidth=1.5;starP(g,sx,gy-o.y+bob,11,4.6);g.fill();g.stroke()}
