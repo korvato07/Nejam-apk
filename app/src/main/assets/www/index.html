@@ -86,6 +86,16 @@ input[type=file]{display:none}
 .cpads{position:absolute;left:0;right:0;bottom:0;height:26%;display:grid;grid-template-columns:repeat(3,1fr)}
 #capover{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(10,2,4,.82);padding:22px;text-align:center}
 input[type=range]{width:100%;accent-color:#d0102e;height:32px}
+.hero{position:relative;overflow:hidden;border:0;border-radius:20px;padding:20px 18px 18px;text-align:left;color:#fff;cursor:pointer;display:flex;flex-direction:column;gap:6px;
+  background:radial-gradient(120% 140% at 100% 0%,#ffc94a 0%,#e0142f 38%,#7a0717 100%);box-shadow:0 6px 0 #5c0a18,0 14px 30px rgba(0,0,0,.45)}
+.hero:active{transform:translateY(3px);box-shadow:0 2px 0 #5c0a18}
+.hero:after{content:"";position:absolute;top:-50%;left:-60%;width:40%;height:200%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:rotate(20deg);animation:shine 3.2s infinite}
+@keyframes shine{0%{left:-60%}55%,100%{left:130%}}
+.hero .hb{align-self:flex-start;font-size:11px;font-weight:900;letter-spacing:1.5px;background:rgba(0,0,0,.35);padding:5px 10px;border-radius:999px}
+.hero .hi{position:absolute;right:14px;top:30px;font-size:64px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4));transform:rotate(-12deg)}
+.hero .ht{font-size:26px;font-weight:900;line-height:1.05;max-width:75%}.hero .hs{font-size:13.5px;line-height:1.4;opacity:.95;max-width:88%}
+.hero .hgo{align-self:flex-start;margin-top:6px;background:#fff;color:#8f0a1f;font-weight:900;padding:9px 16px;border-radius:999px;font-size:14px}
+@media (prefers-reduced-motion:reduce){.hero:after{animation:none}}
 .stage{position:relative;width:100%;max-width:480px;flex:1;min-height:440px;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.12);background:linear-gradient(#2a070d,#120305);touch-action:none;margin-top:10px}
 .stage>canvas{position:absolute;inset:0;width:100%;height:100%}
 .gov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(10,2,4,.86);padding:22px;text-align:center;overflow-y:auto;z-index:4}
@@ -131,10 +141,10 @@ h3{margin:0 0 8px}
   <svg class="star" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#d0102e" stroke="#fff" stroke-width="4"/><polygon fill="#fff" points="50,14 59.4,38.6 85.6,38.6 64.3,54.4 72.4,79.4 50,64 27.6,79.4 35.7,54.4 14.4,38.6 40.6,38.6"/></svg>
   <h1>Najm Sahel<small>LE JEU DU VIRAGE</small></h1>
   <p style="text-align:center;margin:0 0 4px;color:var(--muted)">Hamra w Bidha · Sousse · depuis 1925</p>
+  <button class="hero" data-go="plateau"><span class="hb">⭐ NOUVEAU · 3D</span><span class="hi">🎲</span><span class="ht">Le Plateau du Sahel</span><span class="hs">Achète le Ribat de Monastir, l'amphithéâtre d'El Jem, la médina de Sousse… avec la mascotte en héros. 2 à 4 joueurs.</span><span class="hgo">Jouer ▶</span></button>
   <button class="btn white" data-go="aventure"><span class="ic">🗺️</span><span>L'Aventure du Supporter<span class="sub">10 chapitres en 3D, boss et maillots à débloquer</span></span></button>
   <button class="btn" data-go="saison"><span class="ic">🏆</span><span>Saison de l'Étoile<span class="sub">Championnat, mini-jeux à chaque match et finale africaine</span></span></button>
   <button class="btn white" data-go="jeux"><span class="ic">🎮</span><span>Salle de jeux<span class="sub">Tirs au but 3D, coup franc, jongles, tifos, duel…</span></span></button>
-  <button class="btn" data-go="plateau"><span class="ic">🎲</span><span>Le Plateau du Sahel<span class="sub">Achète Sousse, Monastir, Mahdia… 2 à 4 joueurs</span></span></button>
   <button class="btn" data-go="capo"><span class="ic">🎤</span><span>Capo du Virage<span class="sub">Mène la tribune au rythme des vrais chants</span></span></button>
   <button class="btn" data-go="rythme"><span class="ic">🥁</span><span>Tambour du Virage<span class="sub">Tape au rythme et enflamme la tribune</span></span></button>
   <button class="btn" data-go="quiz"><span class="ic">❓</span><span>Quiz de l'Étoile<span class="sub">10 questions sur l'histoire du club</span></span></button>
@@ -1209,8 +1219,8 @@ function draw3D(dt){const gl=G3.gl,cv=G3.cv,T=C3.T,TL=themeLight(C3.key),asp=cv.
   if(G3.extraTex)G3.extraTex(Tp);
   gl.disableVertexAttribArray(Tp.a.p);gl.disableVertexAttribArray(Tp.a.uv);
   // mascotte
-  if(!(ADV.inv>0&&Math.floor(t*14)%2)){const S=G3.S;gl.useProgram(S.p);gl.uniformMatrix4fv(S.u.uVP,false,VP);
-    const H=2.25,Wd=H*G3.maspect,bob=capo?0:P3.y>0?0:Math.abs(Math.sin(P3.ph))*.12,ctr=[P3.x,P3.y+bob+py0,pz];
+  if(!G3.hideSprite&&!(ADV.inv>0&&Math.floor(t*14)%2)){const S=G3.S;gl.useProgram(S.p);gl.uniformMatrix4fv(S.u.uVP,false,VP);
+    const H=G3.spriteH||2.25,Wd=H*G3.maspect,bob=capo?0:P3.y>0?0:Math.abs(Math.sin(P3.ph))*.12,ctr=[P3.x,P3.y+bob+py0,pz];
     let f=[eye[0]-ctr[0],0,eye[2]-ctr[2]];f=V3.norm(f);gl.uniform3fv(S.u.uC,ctr);gl.uniform3fv(S.u.uR,[f[2],0,-f[0]]);gl.uniform2fv(S.u.uS,[Wd,H]);gl.uniform2fv(S.u.uSq,P3.sq);
     gl.uniform1f(S.u.uT,t);gl.uniform1f(S.u.uPh,P3.ph);gl.uniform1f(S.u.uLean,capo?Math.sin(t*2)*.3:Math.max(-1,Math.min(1,P3.lean*.5))+(P3.kick>0?-.6:0));gl.uniform1f(S.u.uAir,!capo&&P3.y>0?1:0);
     const tint=ADV.inv>0?[1,.2,.2,.35]:ADV.fire>0?[1,.55,.1,.18+.1*Math.sin(t*20)]:[1,1,1,0];gl.uniform4fv(S.u.uTint,tint);gl.uniform3fv(S.u.uLit,lerp3(TL.lit,[1.1,.6,.5],crq*.5));
@@ -1638,69 +1648,110 @@ function snFinal(s){CH={kind:"peno",opp:"Boss",hard:1.2,label:"🏆 FINALE AFRIC
 
 /* ============ LE PLATEAU DU SAHEL (jeu de plateau) ============ */
 const PCOL=["#8b5a2b","#7ec8e3","#d94f9a","#f28c28","#e03030","#f2d21b","#2f9e44","#1f4fa8"];
-const PSQ=[{k:"go",n:"Départ"},{k:"p",n:"Hergla",g:0,v:60},{k:"p",n:"Chott Meriem",g:0,v:70},{k:"card",n:"Carte Virage"},{k:"p",n:"Hammam Sousse",g:1,v:100},{k:"p",n:"Akouda",g:1,v:110},
-  {k:"ctrl",n:"Contrôle du stade"},{k:"p",n:"Kalaa Kebira",g:2,v:140},{k:"p",n:"Msaken",g:2,v:150},{k:"tax",n:"Taxe billetterie"},{k:"p",n:"Skanes",g:3,v:180},{k:"p",n:"Ribat de Monastir",g:3,v:190},
-  {k:"fan",n:"Fan zone"},{k:"p",n:"Ksour Essef",g:4,v:220},{k:"p",n:"Corniche de Mahdia",g:4,v:230},{k:"card",n:"Carte Virage"},{k:"p",n:"Moknine",g:5,v:260},{k:"p",n:"Ksar Hellal",g:5,v:270},
-  {k:"goctrl",n:"Direction contrôle"},{k:"p",n:"Boujaafar",g:6,v:300},{k:"p",n:"Port El Kantaoui",g:6,v:320},{k:"card",n:"Carte Virage"},{k:"p",n:"Médina de Sousse",g:7,v:350},{k:"p",n:"Stade olympique",g:7,v:400}];
-const PCARDS=[["🏆 Victoire au derby ! Prime de match",+150],["🎟️ Abonnement de la saison payé",-80],["🔥 Amende pour un craquage non autorisé",-60],["🎤 Ton chant devient viral",+100],["🚌 Déplacement : avance jusqu'au Départ",0,"go"],["🧣 Vente d'écharpes réussie",+70],["🛑 Va au Contrôle du stade",0,"ctrl"],["🎌 Tifo réussi, les sponsors t'aiment",+120],["⛈️ Match reporté, billets perdus",-50],["⭐ Anniversaire du club : chaque joueur te donne 20",0,"bday"],["🥁 Nouveau tambour pour le virage",-40],["📺 Interview à la télé",+60]];
-const PTOK=["⭐","🥁","📣","🧣"],PTC=["#ffc94a","#ff5a6e","#5ac8ff","#7dff8a"];
+const BUSD="Le bus des supporters de l'Étoile. Plus tu possèdes de bus, plus le loyer monte.";
+const PSQ=[{k:"go",n:"Départ",m:"go"},
+ {k:"p",n:"Hergla",g:0,v:60,m:"hergla",d:"Village côtier aux maisons blanches, au nord de Sousse."},
+ {k:"p",n:"Chott Meriem",g:0,v:70,m:"chott",d:"Plages et palmiers au nord du Sahel."},
+ {k:"card",n:"Carte Virage",m:"card"},
+ {k:"bus",n:"Bus Nord",v:200,m:"bus",d:BUSD},
+ {k:"p",n:"Hammam Sousse",g:1,v:100,m:"hammam",d:"Station balnéaire voisine de Sousse."},
+ {k:"p",n:"Akouda",g:1,v:110,m:"akouda",d:"Ville entourée d'oliveraies, comme une grande partie du Sahel."},
+ {k:"ctrl",n:"Contrôle du stade",m:"ctrl"},
+ {k:"p",n:"Kalaa Kebira",g:2,v:140,m:"kalaa",d:"Ville du Sahel entourée d'oliviers."},
+ {k:"p",n:"Msaken",g:2,v:150,m:"msaken",d:"Ville commerçante au sud de Sousse, avec ses souks."},
+ {k:"tax",n:"Taxe billetterie",m:"tax"},
+ {k:"bus",n:"Bus Ouest",v:200,m:"bus",d:BUSD},
+ {k:"p",n:"Ksar Hellal",g:3,v:180,m:"ksar",d:"Ville du Sahel aux maisons traditionnelles à arcades."},
+ {k:"p",n:"Moknine",g:3,v:190,m:"moknine",d:"Ville du Sahel entre Monastir et Mahdia."},
+ {k:"fan",n:"Fan zone",m:"fan"},
+ {k:"p",n:"Ribat de Monastir",g:4,v:220,m:"ribatm",d:"Forteresse côtière fondée en 796, le monument le plus célèbre de Monastir."},
+ {k:"card",n:"Carte Virage",m:"card"},
+ {k:"p",n:"Marina de Monastir",g:4,v:230,m:"marina",d:"Le port de plaisance de Monastir, face à la Méditerranée."},
+ {k:"bus",n:"Bus Sud",v:200,m:"bus",d:BUSD},
+ {k:"p",n:"Skifa El Kahla",g:5,v:260,m:"skifa",d:"La « porte obscure » de Mahdia : porte fortifiée fatimide du Xe siècle, détruite en 1554 puis reconstruite."},
+ {k:"p",n:"Borj El Kebir",g:5,v:270,m:"borj",d:"Forteresse ottomane de la fin du XVIe siècle, qui domine la mer au cap Afrique, à Mahdia."},
+ {k:"goctrl",n:"Direction contrôle",m:"goctrl"},
+ {k:"p",n:"Amphithéâtre d'El Jem",g:6,v:300,m:"eljem",d:"Le plus grand amphithéâtre d'Afrique du Nord, bâti vers 238 pour 35 000 spectateurs. Classé par l'UNESCO en 1979."},
+ {k:"p",n:"Port El Kantaoui",g:6,v:320,m:"kantaoui",d:"Port de plaisance aux maisons blanches, au nord de Sousse."},
+ {k:"bus",n:"Bus Est",v:200,m:"bus",d:BUSD},
+ {k:"card",n:"Carte Virage",m:"card"},
+ {k:"p",n:"Médina de Sousse",g:7,v:350,m:"medina",d:"Classée par l'UNESCO en 1988, avec son ribat reconstruit en 821."},
+ {k:"p",n:"Stade olympique de Sousse",g:7,v:400,m:"stade",d:"La maison de l'Étoile Sportive du Sahel. Le virage t'attend !"}];
+const NSQ=PSQ.length,CTRL=7;
+const PCARDS=[["🏆 Victoire au derby ! Prime de match",+150],["🎟️ Abonnement de la saison payé",-80],["🔥 Amende pour un craquage non autorisé",-60],["🎤 Ton chant devient viral",+100],["🚌 Déplacement : avance jusqu'au Départ",0,"go"],["🧣 Vente d'écharpes réussie",+70],["🛑 Va au Contrôle du stade",0,"ctrl"],["🎌 Tifo réussi, les sponsors t'aiment",+120],["⛈️ Match reporté, billets perdus",-50],["⭐ Anniversaire du club : chaque joueur te donne 20",0,"bday"],["🥁 Nouveau tambour pour le virage",-40],["📺 Interview à la télé",+60],["🏛️ Visite guidée de l'amphithéâtre d'El Jem : avance jusqu'à El Jem",0,"eljem"],["🏟️ Soir de match : rends-toi au Stade olympique",0,"stade"]];
+const PTOK=["🔱","🥁","📣","🧣"],PTC=["#ffc94a","#ff5a6e","#5ac8ff","#7dff8a"];
 let PL=null;
-function plSetup(){pl3Stop();const box=$("#plateau-set");const conf=store.get("ess_pl_conf",[1,2,0,0]);// 0 absent, 1 humain, 2 IA
-  const lab=["—","🙂 Humain","🤖 IA"];box.innerHTML=`<p style="margin:0;opacity:.85;line-height:1.5">Achète les lieux du Sahel, construis des tribunes et un virage, encaisse les loyers des supporters adverses. Le dernier joueur qui n'est pas ruiné gagne.</p>`+
-    conf.map((c,i)=>`<div class="track"><span>${PTOK[i]} Joueur ${i+1}</span><button class="btn small${c?" white":""}" data-p="${i}">${lab[c]}</button></div>`).join("")+`<button class="btn" id="pl-go" style="margin-top:8px"><span class="ic">🎲</span><span>Commencer la partie</span></button>`;
+const plFast=()=>store.get("ess_pl_fast",false);
+function plSave(){if(!PL||PL.over)return;try{const o=Object.assign({},PL,{S:undefined,anim:null});store.set("ess_pl_save",o)}catch(e){}}
+function plSetup(){pl3Stop();const box=$("#plateau-set");const conf=store.get("ess_pl_conf",[1,2,0,0]),sv=store.get("ess_pl_save",null);
+  const lab=["—","🙂 Humain","🤖 IA"];box.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:44px">🎲</div><h3>Le Plateau du Sahel</h3><p style="margin:0;opacity:.85;line-height:1.5">Achète les villes et les monuments du Sahel, du Ribat de Monastir à l'amphithéâtre d'El Jem. Construis des tribunes puis un virage, encaisse les loyers. La mascotte de l'Étoile est le pion du joueur 1 !</p></div>`+
+    (sv&&!sv.over?`<button class="btn white" id="pl-resume"><span class="ic">▶</span><span>Reprendre la partie en cours<span class="sub">${sv.ps.filter(x=>!x.out).length} joueurs · tour ${Math.floor(sv.moves/sv.ps.length)+1}</span></span></button>`:"")+
+    conf.map((c,i)=>`<div class="track"><span>${i===0?"🔱 Joueur 1 (la mascotte)":PTOK[i]+" Joueur "+(i+1)}</span><button class="btn small${c?" white":""}" data-p="${i}">${lab[c]}</button></div>`).join("")+
+    `<div class="track"><span>⏩ Vitesse des IA</span><button class="btn small" id="pl-fast">${plFast()?"Rapide":"Normale"}</button></div><button class="btn" id="pl-go" style="margin-top:8px"><span class="ic">🎲</span><span>Nouvelle partie</span></button>`;
   box.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const i=+b.dataset.p;conf[i]=(conf[i]+1)%3;if(i===0&&conf[0]===0)conf[0]=1;store.set("ess_pl_conf",conf);plSetup()});
+  $("#pl-fast").onclick=()=>{store.set("ess_pl_fast",!plFast());plSetup()};
+  if($("#pl-resume"))$("#pl-resume").onclick=()=>{PL=store.get("ess_pl_save",null);if(!PL)return;PL.anim=null;PL.rolled=PL.rolled||false;plShow()};
   $("#pl-go").onclick=()=>{const ps=conf.map((c,i)=>c?{i,ai:c===2,m:1500,pos:0,out:false,skip:0,tok:PTOK[i],col:PTC[i]}:null).filter(Boolean);if(ps.length<2){SFX.bad();return}plNew(ps)};box.style.display="flex";$("#plateau-game").style.display="none"}
-function plNew(ps){pl3Stop();PL={ps,own:PSQ.map(()=>null),lvl:PSQ.map(()=>0),turn:0,dice:[1,1],rolled:false,log:["La partie commence !"],moves:0,anim:null,card:null,dbl:0};$("#plateau-set").style.display="none";$("#plateau-game").style.display="flex";if(!pl3Start())plSize();plUI();plAI()}
+function plNew(ps){pl3Stop();PL={ps,own:PSQ.map(()=>null),lvl:PSQ.map(()=>0),turn:0,dice:[1,1],rolled:false,log:["La partie commence ! La mascotte ouvre le bal."],moves:0,anim:null,card:null,dbl:0};plShow()}
+function plShow(){$("#plateau-set").style.display="none";$("#plateau-game").style.display="flex";if(!pl3Start())plSize();plUI();plAI()}
 function plSize(){if(PL3.on){size3();return}PL&&(PL.S=fitCv($("#plateau-cv")));plDraw()}
-function plCell(i){const S=PL.S,n=7,c=Math.min(S.w,S.h)/n,ox=(S.w-c*n)/2,oy=(S.h-c*n)/2;let x,y;if(i<=6){x=6-i;y=6}else if(i<=12){x=0;y=6-(i-6)}else if(i<=18){x=i-12;y=0}else{x=6;y=i-18}return{x:ox+x*c,y:oy+y*c,c}}
+function plGrid(i){const n=7;if(i<=n)return[n-i,n];if(i<=2*n)return[0,n-(i-n)];if(i<=3*n)return[i-2*n,0];return[n,i-3*n]}
+function plCell(i){const S=PL.S,N=8,c=Math.min(S.w,S.h)/N,ox=(S.w-c*N)/2,oy=(S.h-c*N)/2,[x,y]=plGrid(i);return{x:ox+x*c,y:oy+y*c,c}}
 function plDraw(){if(PL3.on||!PL||!PL.S)return;const{g,w,h}=PL.S;g.clearRect(0,0,w,h);const c0=plCell(0).c;
-  const inner=plCell(12);g.fillStyle="#1d0508";g.fillRect(inner.x+c0,inner.y+c0,c0*5,c0*5);g.fillStyle="rgba(208,16,46,.25)";starP(g,inner.x+c0*3.5,inner.y+c0*3.2,c0*1.6,c0*.65);g.fill();
-  g.fillStyle="#fff";g.font=`900 ${c0*.36}px system-ui`;g.textAlign="center";g.fillText("PLATEAU DU SAHEL",inner.x+c0*3.5,inner.y+c0*1.35);
-  // dés
-  const dx=inner.x+c0*3.5,dy=inner.y+c0*4.3;PL.dice.forEach((v,k)=>{const x=dx+(k?c0*.4:-c0*1.1),s=c0*.7;g.fillStyle="#fff";g.fillRect(x,dy-s/2,s,s);g.fillStyle="#1d1d2a";const P={1:[[.5,.5]],2:[[.25,.25],[.75,.75]],3:[[.25,.25],[.5,.5],[.75,.75]],4:[[.25,.25],[.75,.25],[.25,.75],[.75,.75]],5:[[.25,.25],[.75,.25],[.5,.5],[.25,.75],[.75,.75]],6:[[.25,.2],[.75,.2],[.25,.5],[.75,.5],[.25,.8],[.75,.8]]}[v];P.forEach(([a,b])=>{g.beginPath();g.arc(x+a*s,dy-s/2+b*s,s*.09,0,7);g.fill()})});
-  if(PL.card){g.fillStyle="#ffc94a";g.font=`700 ${c0*.24}px system-ui`;const words=PL.card.split(" ");let line="",yy=inner.y+c0*2.3;words.forEach(wd=>{if(g.measureText(line+wd).width>c0*4.4){g.fillText(line,dx,yy);line="";yy+=c0*.3}line+=wd+" "});g.fillText(line,dx,yy)}
+  const inner=plCell(14);g.fillStyle="#1d0508";g.fillRect(inner.x+c0,inner.y+c0,c0*6,c0*6);g.fillStyle="rgba(208,16,46,.25)";starP(g,inner.x+c0*4,inner.y+c0*3.7,c0*1.8,c0*.72);g.fill();
+  g.fillStyle="#fff";g.font=`900 ${c0*.34}px system-ui`;g.textAlign="center";g.fillText("PLATEAU DU SAHEL",inner.x+c0*4,inner.y+c0*1.5);
+  const dx=inner.x+c0*4,dy=inner.y+c0*5;PL.dice.forEach((v,k)=>{const x=dx+(k?c0*.4:-c0*1.1),s=c0*.7;g.fillStyle="#fff";g.fillRect(x,dy-s/2,s,s);g.fillStyle="#1d1d2a";const P={1:[[.5,.5]],2:[[.25,.25],[.75,.75]],3:[[.25,.25],[.5,.5],[.75,.75]],4:[[.25,.25],[.75,.25],[.25,.75],[.75,.75]],5:[[.25,.25],[.75,.25],[.5,.5],[.25,.75],[.75,.75]],6:[[.25,.2],[.75,.2],[.25,.5],[.75,.5],[.25,.8],[.75,.8]]}[v];P.forEach(([a,b])=>{g.beginPath();g.arc(x+a*s,dy-s/2+b*s,s*.09,0,7);g.fill()})});
   PSQ.forEach((q,i)=>{const{x,y,c}=plCell(i);g.fillStyle="#f6efe2";g.fillRect(x+1,y+1,c-2,c-2);
-    if(q.k==="p"){g.fillStyle=PCOL[q.g];g.fillRect(x+1,y+1,c-2,c*.22);const o=PL.own[i];if(o!=null){g.strokeStyle=PL.ps.find(p=>p.i===o).col;g.lineWidth=3;g.strokeRect(x+2.5,y+2.5,c-5,c-5)}
+    if(q.k==="p"||q.k==="bus"){if(q.k==="p"){g.fillStyle=PCOL[q.g];g.fillRect(x+1,y+1,c-2,c*.22)}const o=PL.own[i];if(o!=null){const pl=PL.ps.find(p=>p.i===o);if(pl){g.strokeStyle=pl.col;g.lineWidth=3;g.strokeRect(x+2.5,y+2.5,c-5,c-5)}}
       const L=PL.lvl[i];if(L){g.fillStyle=L===4?"#d0102e":"#2f9e44";g.font=`900 ${c*.2}px system-ui`;g.textAlign="center";g.fillText(L===4?"🏟️":"▮".repeat(L),x+c/2,y+c*.2)}}
-    g.fillStyle="#1d1d2a";g.font=`700 ${c*.15}px system-ui`;g.textAlign="center";const ic={go:"🏁",card:"🃏",ctrl:"🛑",tax:"💸",fan:"🎉",goctrl:"👮"}[q.k];
-    if(ic){g.font=`${c*.34}px system-ui`;g.fillText(ic,x+c/2,y+c*.5);g.font=`700 ${c*.13}px system-ui`}
-    const nm=q.n.split(" ");nm.slice(0,2).forEach((t,k)=>g.fillText(t.slice(0,10),x+c/2,y+c*(ic?.72:.48)+k*c*.15));if(q.k==="p"){g.fillStyle="#8f0a1f";g.fillText(q.v+" DT",x+c/2,y+c*.92)}});
+    g.fillStyle="#1d1d2a";g.font=`700 ${c*.14}px system-ui`;g.textAlign="center";const ic={go:"🏁",card:"🃏",ctrl:"🛑",tax:"💸",fan:"🎉",goctrl:"👮",bus:"🚌"}[q.k];
+    if(ic){g.font=`${c*.32}px system-ui`;g.fillText(ic,x+c/2,y+c*.5);g.font=`700 ${c*.12}px system-ui`}
+    const nm=q.n.split(" ");nm.slice(0,2).forEach((t,k)=>g.fillText(t.slice(0,10),x+c/2,y+c*(ic?.72:.48)+k*c*.14));if(q.v){g.fillStyle="#8f0a1f";g.fillText(q.v+" DT",x+c/2,y+c*.92)}});
   PL.ps.forEach((p,k)=>{if(p.out)return;const pos=PL.anim&&PL.anim.p===p?PL.anim.cur:p.pos,{x,y,c}=plCell(pos);const ox=(k%2)*c*.42+c*.08,oy=Math.floor(k/2)*c*.3+c*.36;g.fillStyle=p.col;g.beginPath();g.arc(x+ox+c*.17,y+oy+c*.1,c*.17,0,7);g.fill();g.font=`${c*.2}px system-ui`;g.fillText(p.tok,x+ox+c*.17,y+oy+c*.17)})}
 const plCur=()=>PL.ps[PL.turn];
+const plName=p=>p.i===0?"🔱 La mascotte":(p.ai?"🤖 ":"")+p.tok+" J"+(p.i+1);
 function plLog(t){PL.log.push(t);if(PL.log.length>40)PL.log.shift()}
 function plUI(){const p=plCur(),q=PSQ[p.pos];$("#plateau-pill").textContent=`${p.tok} ${p.m} DT`;
   $("#pl-players").innerHTML=`<button class="plp on" id="pl-mus" style="border-color:#fff">${PL3.mus?"🎵":"🔇"}</button>`+PL.ps.map(x=>`<span class="plp${x===p?" on":""}${x.out?" out":""}" style="border-color:${x.col}">${x.tok} ${x.ai?"IA":"J"+(x.i+1)} · ${x.out?"ruiné":x.m+" DT"}</span>`).join("");
   $("#pl-log").innerHTML=PL.log.slice(-3).map(t=>`<div>${t}</div>`).join("");
   $("#pl-mus").onclick=()=>{PL3.mus=!PL3.mus;pl3Music(PL3.on);plUI()};
-  const B=[];if(!p.ai&&!PL.anim){if(!PL.rolled)B.push(["🎲 Lancer les dés",plRoll]);else{if(q.k==="p"&&PL.own[p.pos]==null&&p.m>=q.v)B.push([`🏷️ Acheter ${q.v} DT`,plBuy]);if(plBuildable(p).length)B.push(["🏗️ Construire",plBuildMenu]);B.push(["➡️ Fin du tour",plEnd])}}
-  const box=$("#pl-btns");box.innerHTML="";B.forEach(([t,f])=>{const b=document.createElement("button");b.className="btn small";b.textContent=t;b.onclick=f;box.appendChild(b)});plDraw()}
-function plRoll(){const p=plCur();if(PL.rolled||PL.anim)return;if(p.skip>0){p.skip--;plLog(`${p.tok} est retenu au contrôle du stade.`);PL.rolled=true;plUI();plAI();return}
+  const B=[];if(!p.ai&&!PL.anim){if(!PL.rolled)B.push(["🎲 Lancer les dés",plRoll]);else{if((q.k==="p"||q.k==="bus")&&PL.own[p.pos]==null&&p.m>=q.v)B.push([`🏷️ Acheter ${q.v} DT · loyer ${plRentPreview(p.pos)}`,plBuy]);if(plBuildable(p).length)B.push(["🏗️ Construire",plBuildMenu]);B.push(["➡️ Fin du tour",plEnd])}}
+  const box=$("#pl-btns");box.innerHTML="";B.forEach(([t,f])=>{const b=document.createElement("button");b.className="btn small";b.textContent=t;b.onclick=f;box.appendChild(b)});plDraw();plSave()}
+function plRoll(){const p=plCur();if(PL.rolled||PL.anim)return;if(p.skip>0){p.skip--;plLog(`${plName(p)} est retenu au contrôle du stade.`);PL.rolled=true;plUI();plAI();return}
   const d=[1+Math.random()*6|0,1+Math.random()*6|0];PL.dice=d;PL.card=null;const t=ac().currentTime;for(let i=0;i<4;i++)noiseHit(t+i*.06,{f:2500,q:1,dur:.04,vol:.25});
-  const dbl=d[0]===d[1];PL.dbl=dbl?PL.dbl+1:0;if(PL.dbl>=3){plLog(`${p.tok} fait 3 doubles : direction le contrôle !`);p.pos=6;p.skip=1;PL.dbl=0;PL.rolled=true;plUI();plAI();return}
-  if(PL3.on)pl3Roll(d);PL.anim={p,cur:p.pos,left:0,wait:1};setTimeout(()=>plMove(p,d[0]+d[1],()=>{PL.rolled=!dbl;if(dbl)plLog(`${p.tok} a fait un double, il rejoue !`);plLand(p);plUI();plAI()}),PL3.on?1000:0)}
-function plMove(p,n,cb){PL.anim={p,cur:p.pos,left:n,t0:performance.now()};const step=()=>{const a=PL.anim;a.cur=(a.cur+1)%24;a.t0=performance.now();if(a.cur===0){p.m+=200;plLog(`${p.tok} passe par le Départ : +200 DT`);SFX.good();pl3Fx("go",0)}tone(ac().currentTime,{f0:500+a.left*20,f1:500+a.left*20,dur:.05,vol:.12});a.left--;plDraw();
-  if(a.left>0)setTimeout(step,170);else{p.pos=a.cur;PL.anim=null;cb()}};setTimeout(step,170)}
-function plRent(i){const q=PSQ[i],o=PL.own[i],grp=PSQ.map((x,k)=>x.g===q.g&&x.k==="p"?k:-1).filter(k=>k>=0),full=grp.every(k=>PL.own[k]===o);const L=PL.lvl[i];return Math.round(q.v*.12*(L?[1,3,6,10,14][L]:full?2:1))}
-function plPay(p,amt,to){p.m-=amt;if(to)to.m+=amt;if(p.m<0){p.out=true;plLog(`💥 ${p.tok} est ruiné !`);PL.own.forEach((o,k)=>{if(o===p.i){PL.own[k]=null;PL.lvl[k]=0}});SFX.bad();plCheckEnd()}}
+  const dbl=d[0]===d[1];PL.dbl=dbl?PL.dbl+1:0;if(PL.dbl>=3){plLog(`${plName(p)} fait 3 doubles : direction le contrôle !`);p.pos=CTRL;p.skip=1;PL.dbl=0;PL.rolled=true;plUI();plAI();return}
+  if(PL3.on)pl3Roll(d);PL.anim={p,cur:p.pos,left:0,wait:1};setTimeout(()=>plMove(p,d[0]+d[1],()=>{PL.rolled=!dbl;if(dbl)plLog(`${plName(p)} a fait un double, il rejoue !`);plLand(p);plUI();plAI()}),PL3.on?(plFast()?700:1000):0)}
+function plMove(p,n,cb){PL.anim={p,cur:p.pos,left:n,t0:performance.now()};const dt=plFast()&&p.ai?110:170;const step=()=>{const a=PL.anim;a.cur=(a.cur+1)%NSQ;a.t0=performance.now();if(a.cur===0){p.m+=200;plLog(`${plName(p)} passe par le Départ : +200 DT`);SFX.good();pl3Fx("go",0)}tone(ac().currentTime,{f0:500+a.left*20,f1:500+a.left*20,dur:.05,vol:.12});a.left--;plDraw();
+  if(a.left>0)setTimeout(step,dt);else{p.pos=a.cur;PL.anim=null;cb()}};setTimeout(step,dt)}
+function plJump(p,to){if(to<p.pos){p.m+=200;plLog(`+200 DT au Départ`)}p.pos=to}
+function plRentPreview(i){const q=PSQ[i];return q.k==="bus"?25:Math.round(q.v*.12)}
+function plRent(i){const q=PSQ[i],o=PL.own[i];if(q.k==="bus"){const n=PSQ.filter((x,k)=>x.k==="bus"&&PL.own[k]===o).length;return[25,50,100,200][Math.max(0,n-1)]}
+  const grp=PSQ.map((x,k)=>x.g===q.g&&x.k==="p"?k:-1).filter(k=>k>=0),full=grp.every(k=>PL.own[k]===o);const L=PL.lvl[i];return Math.round(q.v*.12*(L?[1,3,6,10,14][L]:full?2:1))}
+function plPay(p,amt,to){p.m-=amt;if(to)to.m+=amt;if(p.m<0){p.out=true;plLog(`💥 ${plName(p)} est ruiné !`);PL.own.forEach((o,k)=>{if(o===p.i){PL.own[k]=null;PL.lvl[k]=0}});SFX.bad();plCheckEnd()}}
 function plLand(p){const q=PSQ[p.pos];
-  if(q.k==="p"){const o=PL.own[p.pos];if(o!=null&&o!==p.i){const ow=PL.ps.find(x=>x.i===o);if(!ow.out){const r=plRent(p.pos);plLog(`${p.tok} paie ${r} DT de loyer à ${ow.tok} (${q.n})`);plPay(p,r,ow);pl3Fx("rent",p.pos);tone(ac().currentTime,{f0:400,f1:250,dur:.2,vol:.25})}}}
-  else if(q.k==="card"){const c=PCARDS[Math.random()*PCARDS.length|0];PL.card=c[0];plLog(`🃏 ${c[0]}`);plCard(c[0]);if(c[2]==="go"){const d=(24-p.pos)%24;p.pos=0;p.m+=200;plLog(`+200 DT au Départ`)}else if(c[2]==="ctrl"){p.pos=6;p.skip=1}else if(c[2]==="bday"){PL.ps.forEach(x=>{if(x!==p&&!x.out){plPay(x,20,p)}})}else if(c[1]>0){p.m+=c[1];SFX.good()}else if(c[1]<0)plPay(p,-c[1])}
-  else if(q.k==="tax"){plLog(`${p.tok} paie 100 DT de taxe billetterie`);plPay(p,100)}
-  else if(q.k==="goctrl"){plLog(`👮 ${p.tok} part au contrôle du stade`);p.pos=6;p.skip=1}
-  else if(q.k==="fan"){p.m+=50;plLog(`🎉 Fan zone : ${p.tok} gagne 50 DT`)}}
-function plBuy(){const p=plCur(),q=PSQ[p.pos];if(PL.own[p.pos]!=null||p.m<q.v)return;p.m-=q.v;PL.own[p.pos]=p.i;plLog(`${p.tok} achète ${q.n} pour ${q.v} DT`);SFX.good();pl3Fx("buy",p.pos);plUI()}
+  if(q.k==="p"||q.k==="bus"){const o=PL.own[p.pos];if(o!=null&&o!==p.i){const ow=PL.ps.find(x=>x.i===o);if(ow&&!ow.out){const r=plRent(p.pos);plLog(`${plName(p)} paie ${r} DT de loyer à ${plName(ow)} (${q.n})`);plPay(p,r,ow);pl3Fx("rent",p.pos);tone(ac().currentTime,{f0:400,f1:250,dur:.2,vol:.25})}}
+    else if(o==null&&!p.ai)plInfo(p.pos)}
+  else if(q.k==="card"){const c=PCARDS[Math.random()*PCARDS.length|0];PL.card=c[0];plLog(`🃏 ${c[0]}`);plCard(c[0]);
+    if(c[2]==="go"){p.pos=0;p.m+=200;plLog(`+200 DT au Départ`)}else if(c[2]==="ctrl"){p.pos=CTRL;p.skip=1}else if(c[2]==="eljem"){plJump(p,22);setTimeout(()=>{plLand(p);plUI()},50)}else if(c[2]==="stade"){plJump(p,27);setTimeout(()=>{plLand(p);plUI()},50)}
+    else if(c[2]==="bday"){PL.ps.forEach(x=>{if(x!==p&&!x.out){plPay(x,20,p)}})}else if(c[1]>0){p.m+=c[1];SFX.good()}else if(c[1]<0)plPay(p,-c[1])}
+  else if(q.k==="tax"){plLog(`${plName(p)} paie 100 DT de taxe billetterie`);plPay(p,100)}
+  else if(q.k==="goctrl"){plLog(`👮 ${plName(p)} part au contrôle du stade`);p.pos=CTRL;p.skip=1}
+  else if(q.k==="fan"){p.m+=50;plLog(`🎉 Fan zone : ${plName(p)} gagne 50 DT`)}}
+function plBuy(){const p=plCur(),q=PSQ[p.pos];if(PL.own[p.pos]!=null||p.m<q.v)return;p.m-=q.v;PL.own[p.pos]=p.i;plLog(`${plName(p)} achète ${q.n} pour ${q.v} DT`);SFX.good();pl3Fx("buy",p.pos);pl3Focus(p.pos);plUI()}
 function plBuildable(p){return PSQ.map((q,k)=>{if(q.k!=="p"||PL.own[k]!==p.i||PL.lvl[k]>=4)return -1;const grp=PSQ.map((x,j)=>x.g===q.g&&x.k==="p"?j:-1).filter(j=>j>=0);return grp.every(j=>PL.own[j]===p.i)&&p.m>=Math.round(q.v*.5)?k:-1}).filter(k=>k>=0)}
-function plBuild(k){const p=plCur(),q=PSQ[k],c=Math.round(q.v*.5);if(p.m<c)return;p.m-=c;PL.lvl[k]++;pl3Fx(PL.lvl[k]===4?"virage":"buy",k);plLog(`🏗️ ${p.tok} construit ${PL.lvl[k]===4?"un virage 🏟️":"une tribune"} à ${q.n} (${c} DT)`);tone(ac().currentTime,{f0:300,f1:600,dur:.2,vol:.25})}
+function plBuild(k){const p=plCur(),q=PSQ[k],c=Math.round(q.v*.5);if(p.m<c)return;p.m-=c;PL.lvl[k]++;pl3Fx(PL.lvl[k]===4?"virage":"buy",k);pl3Focus(k);plLog(`🏗️ ${plName(p)} construit ${PL.lvl[k]===4?"un virage 🏟️":"une tribune"} à ${q.n} (${c} DT)`);tone(ac().currentTime,{f0:300,f1:600,dur:.2,vol:.25})}
 function plBuildMenu(){const p=plCur(),L=plBuildable(p),box=$("#pl-btns");box.innerHTML="";L.forEach(k=>{const b=document.createElement("button");b.className="btn small ghost";b.textContent=`${PSQ[k].n} · ${Math.round(PSQ[k].v*.5)} DT`;b.onclick=()=>{plBuild(k);plUI()};box.appendChild(b)});
   const x=document.createElement("button");x.className="btn small";x.textContent="↩ Retour";x.onclick=plUI;box.appendChild(x)}
 function plEnd(){if(!PL.rolled||PL.anim)return;let n=PL.turn;do{n=(n+1)%PL.ps.length}while(PL.ps[n].out);PL.turn=n;PL.rolled=false;PL.dbl=0;PL.moves++;if(PL.moves>=PL.ps.length*30){plFinish();return}plUI();plAI()}
-function plAI(){const p=plCur();if(!p||!p.ai||p.out||PL.over)return;setTimeout(()=>{if(!PL||PL.over||plCur()!==p||cur!=="plateau")return;
-  if(!PL.rolled){plRoll();return}const q=PSQ[p.pos];if(q.k==="p"&&PL.own[p.pos]==null&&p.m>=q.v+150)plBuy();let L=plBuildable(p);while(L.length&&p.m>Math.round(PSQ[L[0]].v*.5)+250){plBuild(L[0]);L=plBuildable(p)}
-  plUI();setTimeout(()=>{if(PL&&plCur()===p&&!PL.anim)plEnd()},500)},750)}
+function plAI(){const p=plCur();if(!p||!p.ai||p.out||PL.over)return;const f=plFast();setTimeout(()=>{if(!PL||PL.over||plCur()!==p||cur!=="plateau")return;
+  if(!PL.rolled){plRoll();return}const q=PSQ[p.pos];if((q.k==="p"||q.k==="bus")&&PL.own[p.pos]==null&&p.m>=q.v+150)plBuy();let L=plBuildable(p);while(L.length&&p.m>Math.round(PSQ[L[0]].v*.5)+250){plBuild(L[0]);L=plBuildable(p)}
+  plUI();setTimeout(()=>{if(PL&&plCur()===p&&!PL.anim)plEnd()},f?220:600)},f?300:800)}
 function plWorth(p){return p.m+PSQ.reduce((s,q,k)=>s+(PL.own[k]===p.i?q.v+PL.lvl[k]*q.v*.5:0),0)}
 function plCheckEnd(){const alive=PL.ps.filter(p=>!p.out);if(alive.length<=1)plFinish()}
-function plFinish(){PL.over=true;const w=PL.ps.filter(p=>!p.out).sort((a,b)=>plWorth(b)-plWorth(a))[0];const me=!w.ai;if(me){walletAdd(30);craquage()}
-  gOver("plateau",`<div style="font-size:54px">${w.tok}</div><h2>${w.ai?"L'IA":"Joueur "+(w.i+1)} gagne la partie !</h2><p style="margin:0">Fortune : ${Math.round(plWorth(w))} DT${me?"<br>+30 ⭐ au vestiaire":""}</p>`,[["↻ Nouvelle partie",()=>{gHide("plateau");plSetup()}],["🎮 Salle de jeux",()=>go("jeux"),"ghost"]])}
+function plFinish(){PL.over=true;store.set("ess_pl_save",null);const w=PL.ps.filter(p=>!p.out).sort((a,b)=>plWorth(b)-plWorth(a))[0];const me=!w.ai;if(me){walletAdd(30);craquage();SFX.roar()}
+  gOver("plateau",`<div style="font-size:54px">${w.tok}</div><h2>${w.i===0?"La mascotte":w.ai?"L'IA":"Joueur "+(w.i+1)} gagne la partie !</h2><p style="margin:0">Fortune : ${Math.round(plWorth(w))} DT${me?"<br>+30 ⭐ au vestiaire":""}</p>`,[["↻ Nouvelle partie",()=>{gHide("plateau");plSetup()}],["🎮 Salle de jeux",()=>go("jeux"),"ghost"]])}
+function plInfo(i){const q=PSQ[i],c=$("#pl-card");if(!c)return;c.innerHTML=`<div class="plc-in"><div style="font-size:12px;letter-spacing:2px;opacity:.75">${q.k==="bus"?"🚌 TRANSPORT":"🏛️ LIEU DU SAHEL"}</div><div style="font-size:19px;margin:4px 0">${q.n}</div><div style="font-weight:600;font-size:13.5px;line-height:1.4">${q.d||""}</div><div style="margin-top:8px;font-size:14px">Prix ${q.v} DT · Loyer ${plRentPreview(i)} DT</div></div>`;
+  c.classList.remove("show");void c.offsetWidth;c.classList.add("show");clearTimeout(c._t);c._t=setTimeout(()=>c.classList.remove("show"),3600)}
 
 /* ============ SALLE DE JEUX : écrans ============ */
 const GAMES=[
@@ -1742,73 +1793,128 @@ Object.assign(MG,{
   plateau:{enter(){if(PL&&!PL.over){setTimeout(()=>{if(!pl3Start())plSize();plUI();plAI()},30)}else plSetup()},leave(){pl3Stop()}}
 });
 
+
+/* ============ MONUMENTS 3D DU PLATEAU ============ */
+Geo.prototype.boxR=function(x,y,z,w,h,d,c,ry,t=0,ph=0){const tmp=new Geo();tmp.box(0,y,0,w,h,d,c,t,ph);const cs=Math.cos(ry),sn=Math.sin(ry),a=tmp.a;
+  for(let i=0;i<a.length;i+=12){const px=a[i],pz=a[i+2];a[i]=x+px*cs+pz*sn;a[i+2]=z-px*sn+pz*cs;const nx=a[i+3],nz=a[i+5];a[i+3]=nx*cs+nz*sn;a[i+5]=-nx*sn+nz*cs}for(const v of a)this.a.push(v)};
+function monGeo(m){const g=new Geo(),W=hex("#f3efe6"),S=hex("#d9c3a0"),S2=hex("#c8ad85"),O=hex("#c9a06a"),B=hex("#2a6fbf"),G=hex("#7d8f5a"),Tr=hex("#6b5134"),Wa=hex("#2f8fc0"),R=RED,D=hex("#2a1e18"),SA=hex("#ecd9a8");
+  const palm=(x,z,h)=>{for(let s=0;s<4;s++)g.prism(x+s*.03,s*h/4,z,.06-s*.008,h/4+.01,6,hex("#6b4a2a"),0,0,.055-s*.008);for(let i=0;i<6;i++){const a=i/6*Math.PI*2;g.boxR(x+.12+Math.cos(a)*.26,h-.05,z+Math.sin(a)*.26,.5,.04,.14,hex(i%2?"#2f7a3a":"#3d9248"),-a,2,.2)}};
+  const olive=(x,z)=>{g.prism(x,0,z,.06,.32,6,Tr,0,0,.05);for(let i=0;i<3;i++)g.sphere(x+Math.cos(i*2.1)*.12,.42+Math.sin(i*1.3)*.05,z+Math.sin(i*2.1)*.1,.19,i%2?G:hex("#8a9c66"),7,5)};
+  const cren=(x,y,z,w,c)=>{for(let i=-w/2+.05;i<w/2;i+=.14)g.box(x+i,y,z,.07,.09,.07,c||S)};
+  const boat=(x,z,c)=>{g.box(x,.02,z,.5,.1,.18,c);g.box(x-.05,.12,z,.22,.09,.14,W);g.prism(x+.08,.12,z,.012,.5,4,hex("#dddddd"));g.tri([x+.08,.62,z],[x+.08,.22,z],[x+.3,.22,z],W,0,0,[0,0,1])};
+  const water=()=>g.box(0,0,0,1.3,.03,1,Wa,0);
+  const ring=(rx,rz,lv,col,N,seat)=>{for(let l=0;l<lv;l++)for(let i=0;i<N;i++){const a=i/N*Math.PI*2,a2=(i+.5)/N*Math.PI*2,x=Math.cos(a)*rx,z=Math.sin(a)*rz,ch=2*Math.PI*Math.max(rx,rz)/N;
+      if(!seat){g.box(x,l*.3,z,.07,.22,.07,col);g.boxR(Math.cos(a2)*rx,l*.3+.22,Math.sin(a2)*rz,ch+.03,.08,.07,col,-(a2+Math.PI/2))}
+      else g.boxR(Math.cos(a2)*(rx-l*.08),l*.09,Math.sin(a2)*(rz-l*.08),ch+.02,.09,.1,(i+l)%2?WHITE:R,-(a2+Math.PI/2))}};
+  switch(m){
+  case "hergla":g.box(-.3,0,0,.42,.48,.42,W);g.box(.12,0,-.12,.4,.72,.4,W);g.box(.4,0,.22,.3,.38,.3,W);g.dome(.12,.72,-.12,.17,W);g.box(-.3,0,.215,.13,.24,.02,B);g.box(.12,0,.085,.12,.22,.02,B);g.box(.4,0,.375,.1,.18,.02,B);break;
+  case "chott":g.box(0,0,0,1.25,.04,.95,SA);palm(-.4,-.2,.8);palm(.3,-.3,.95);g.prism(.25,.04,.25,.02,.42,6,W);g.prism(.25,.44,.25,.3,.1,10,R,0,0,.02);g.box(.25,.04,.28,.32,.03,.12,W);g.box(-.1,0,.42,1.25,.02,.12,Wa);break;
+  case "bus":g.box(0,.1,0,1.15,.5,.46,R);for(const z of[-.232,.232])g.box(0,.34,z,1.02,.15,.01,hex("#9adfff"),3);g.box(.576,.3,0,.01,.2,.38,hex("#9adfff"),3);g.box(0,.6,0,1.15,.04,.46,W);g.box(0,.2,.232,1.1,.05,.012,W);for(const x of[-.35,.35])for(const z of[-.22,.22])g.sphere(x,.11,z,.11,BLACK,8,6);break;
+  case "hammam":g.box(.35,0,.2,.45,.04,.38,Wa,3);g.box(-.2,0,-.12,.55,1.25,.42,W);for(let y=.2;y<1.25;y+=.2)g.box(-.2,y,.095,.57,.03,.06,hex("#cfc6b5"));g.box(-.2,1.25,-.12,.58,.05,.45,hex("#d0102e"));palm(.42,-.28,.7);break;
+  case "akouda":olive(-.38,-.22);olive(.32,-.28);olive(-.05,.22);g.box(.36,0,.24,.34,.3,.3,W);g.box(.36,0,.392,.1,.18,.02,B);g.box(0,0,0,1.25,.015,.95,hex("#c9a46a"));break;
+  case "kalaa":g.box(0,0,0,1.15,.45,.22,S);cren(0,.45,0,1.15);g.box(0,0,.112,.24,.3,.02,D);g.box(-.48,0,0,.24,.66,.26,S2);cren(-.48,.66,0,.24,S2);olive(.35,.38);olive(-.2,.4);break;
+  case "msaken":for(let i=0;i<3;i++){const x=-.42+i*.42;g.box(x,0,0,.38,.46,.5,W);g.boxR(x,.3,.31,.4,.04,.2,[R,hex("#ffc94a"),hex("#1f964c")][i],0);g.box(x,0,.252,.18,.26,.02,D);g.dome(x,.46,0,.12,W)}break;
+  case "ksar":g.box(0,0,0,1.05,.82,.6,hex("#efe3c8"));for(let i=0;i<4;i++){g.box(-.38+i*.25,0,.301,.13,.33,.02,D);g.box(-.38+i*.25,.48,.301,.11,.17,.02,B)}g.box(0,.82,0,1.09,.06,.64,O);g.box(0,.4,.31,1.07,.04,.04,O);break;
+  case "moknine":for(let i=0;i<5;i++){const x=-.42+i*.21;g.prism(x,0,.22,.08,.12,8,hex("#b5652e"),0,0,.12);g.prism(x,.12,.22,.12,.14,8,hex("#c0703a"),0,0,.06)}g.dome(.18,0,-.18,.33,hex("#a85a2a"));g.box(-.32,0,-.22,.36,.52,.32,W);g.box(-.32,0,-.058,.11,.2,.02,B);break;
+  case "ribatm":for(const z of[-.36,.36])g.box(0,0,z,1,.5,.1,S);for(const x of[-.45,.45])g.box(x,0,0,.1,.5,.72,S);for(const x of[-.45,.45])for(const z of[-.36,.36])g.box(x,0,z,.19,.62,.19,S2);cren(0,.5,.36,.95);
+    g.prism(.36,0,-.28,.13,1.28,12,S,0,0,.11);g.prism(.36,1.28,-.28,.16,.08,12,O);cren(.36,1.36,-.28,.2,O);g.box(0,0,.412,.18,.3,.02,D);g.box(0,.02,0,.8,.02,.62,SA);break;
+  case "marina":water();boat(-.3,.12,W);boat(.25,-.15,B);boat(.1,.3,W);g.box(0,0,.42,1.3,.07,.12,hex("#8a6a4a"));g.box(.48,0,-.36,.28,.5,.22,W);g.box(-.48,0,-.36,.22,.38,.2,W);break;
+  case "skifa":g.box(0,0,0,.92,.86,.56,S);g.box(0,0,.282,.32,.52,.02,D);g.sphere(0,.52,.282,.16,D,8,4,0,0,.6);cren(0,.86,.2,.9);for(const x of[-.52,.52]){g.prism(x,0,.12,.18,.98,6,S2);cren(x,.98,.12,.2,S2)}g.box(0,.65,.29,.4,.06,.02,O);break;
+  case "borj":g.pyr(0,0,0,1.3,.26,1.05,hex("#c9b98a"));g.box(0,.2,0,.8,.46,.6,O);for(const x of[-.4,.4])for(const z of[-.3,.3])g.box(x,.2,z,.24,.56,.24,hex("#b8915c"));cren(0,.66,.3,.8,O);
+    g.prism(0,.66,0,.02,.5,4,hex("#dddddd"));for(let i=0;i<4;i++){const a=i/4,b=(i+1)/4;g.quad([a*.3,1.16,0],[b*.3,1.16,0],[b*.3,.98,0],[a*.3,.98,0],R,2,a+.1,[0,0,1])}g.box(.3,.68,.32,.22,.07,.07,BLACK);break;
+  case "eljem":g.box(0,0,0,1.2,.02,1,SA);ring(.6,.47,3,S,26,false);g.box(0,.02,0,.62,.02,.42,hex("#e3c890"));for(let i=0;i<10;i++){const a=Math.PI*1.1+i*.08;g.boxR(Math.cos(a)*.6,.9,Math.sin(a)*.47,.12,.18,.07,S2,-(a+Math.PI/2))}break;
+  case "kantaoui":water();boat(-.32,.25,W);boat(.18,.28,R);for(let i=0;i<3;i++){g.box(-.38+i*.38,0,-.25,.32,.36+i*.09,.32,W);g.dome(-.38+i*.38,.36+i*.09,-.25,.11,W);g.box(-.38+i*.38,0,-.088,.1,.18,.02,B)}palm(.5,.0,.6);break;
+  case "medina":for(let i=0;i<4;i++)g.box(-.4+i*.24,0,-.22,.22,.3+(i%2)*.18,.3,W);g.box(0,0,.28,1.2,.42,.1,S);cren(0,.42,.28,1.2);g.box(0,0,.332,.2,.3,.02,D);
+    g.prism(.38,0,-.12,.14,1.22,12,S,0,0,.12);g.prism(.38,1.22,-.12,.17,.1,12,O);g.dome(.38,1.32,-.12,.1,O);g.prism(-.4,0,.1,.12,.7,8,S2);cren(-.4,.7,.1,.16,S2);break;
+  case "stade":g.box(0,0,0,.7,.03,.46,hex("#2e8b3e"));g.box(0,.031,0,.02,.005,.46,WHITE,3);ring(.6,.45,4,null,24,true);for(const x of[-.62,.62])for(const z of[-.42,.42]){g.prism(x,0,z,.02,1,4,hex("#888"));g.box(x,1,z,.12,.06,.04,hex("#fffbe0"),3)}break;
+  case "go":for(const x of[-.45,.45]){g.box(x,0,0,.12,.8,.12,W);g.box(x,.2,0,.13,.15,.13,R);g.box(x,.5,0,.13,.15,.13,R)}g.box(0,.8,0,1.05,.2,.14,R);for(let i=0;i<8;i++)g.box(-.42+i*.12,.005,.3,.12,.01,.12,i%2?BLACK:WHITE);g.star(0,1.15,0,.18,.07,.04,hex("#ffc94a"));break;
+  case "ctrl":g.box(-.35,0,0,.32,.5,.32,hex("#3a3f55"));g.box(-.35,.25,.161,.22,.15,.01,hex("#9adfff"),3);g.box(.05,0,0,.08,.4,.08,hex("#555"));for(let i=0;i<5;i++)g.box(.18+i*.12,.36,0,.12,.06,.05,i%2?WHITE:R);break;
+  case "fan":g.pyr(0,0,0,.9,.72,.9,R);g.pyr(0,.36,0,.46,.36,.46,WHITE);for(const x of[-.55,.55]){g.prism(x,0,.3,.015,.7,4,hex("#ddd"));for(let i=0;i<3;i++){const a=i/3,b=(i+1)/3;g.quad([x+a*.25,.7,.3],[x+b*.25,.7,.3],[x+b*.25,.55,.3],[x+a*.25,.55,.3],x<0?R:WHITE,2,a+.1,[0,0,1])}}break;
+  case "goctrl":g.prism(0,0,0,.03,.9,6,hex("#888"));g.box(.15,.62,0,.4,.22,.04,hex("#1f4fa8"),3);g.box(.18,.69,.021,.22,.06,.01,WHITE,3);g.box(-.35,0,.1,.5,.22,.28,hex("#1f4fa8"));g.box(-.35,.22,.1,.3,.12,.24,hex("#9adfff"));break;
+  case "card":for(let i=0;i<3;i++)g.boxR(0,i*.04,0,.5,.035,.34,i%2?hex("#fffaf0"):R,i*.15);g.star(0,.3,0,.12,.05,.03,hex("#ffc94a"));break;
+  case "tax":g.box(0,0,0,.5,.55,.35,hex("#f2e3c6"));g.box(0,.28,.176,.3,.16,.01,hex("#9adfff"),3);g.box(0,.55,0,.56,.12,.4,R);break;
+  }
+  return g3buf(g)}
 /* ============ PLATEAU DU SAHEL EN 3D ============ */
-const PL3={on:false,raf:0,last:0,dice:null,hop:null,mus:true,songI:0};
+const PL3={on:false,raf:0,last:0,dice:null,mus:true,songI:0,focus:null};
 M4.eul=function(x,y,z,rx,ry,rz,s){const cx=Math.cos(rx),sx=Math.sin(rx),cy=Math.cos(ry),sy=Math.sin(ry),cz=Math.cos(rz),sz=Math.sin(rz);
   const m=(a,b)=>[0,1,2].map(r=>[0,1,2].map(c=>a[r][0]*b[0][c]+a[r][1]*b[1][c]+a[r][2]*b[2][c]));
   const R=m(m([[cy,0,sy],[0,1,0],[-sy,0,cy]],[[1,0,0],[0,cx,-sx],[0,sx,cx]]),[[cz,-sz,0],[sz,cz,0],[0,0,1]]);
   return[R[0][0]*s,R[1][0]*s,R[2][0]*s,0,R[0][1]*s,R[1][1]*s,R[2][1]*s,0,R[0][2]*s,R[1][2]*s,R[2][2]*s,0,x,y,z,1]};
-const PLX=20,PLY=1.02;
-function pl3Cell(i){let gx,gy;if(i<=6){gx=6-i;gy=6}else if(i<=12){gx=0;gy=6-(i-6)}else if(i<=18){gx=i-12;gy=0}else{gx=6;gy=i-18}return[PLX+(gx-3)*2,(gy-3)*2,gx,gy]}
+const PLX=20,PLY=1.02,TS=1.75;
+function pl3Cell(i){const[gx,gy]=plGrid(i);return[PLX+(gx-3.5)*TS,(gy-3.5)*TS,gx,gy]}
+// direction vers le centre, tangente et orientation du monument
+function pl3Dir(i){const[,,gx,gy]=pl3Cell(i);let ix=0,iz=0,ry=0;if(gy===7){iz=-1}if(gy===0){iz=1;ry=Math.PI}if(gx===0){ix=1;ry=gy===7?0:gy===0?Math.PI:-Math.PI/2}if(gx===7){ix=-1;ry=gy===7?0:gy===0?Math.PI:Math.PI/2}
+  const L=Math.hypot(ix,iz)||1;ix/=L;iz/=L;return{ix,iz,tx:-iz,tz:ix,ry}}
+function pl3Mon(i){const[cx,cz]=pl3Cell(i),d=pl3Dir(i);return[cx+d.ix*1.5,cz+d.iz*1.5,d]}
 function pl3Meshes(){if(G3.mesh.dice)return;
   const d=new Geo();d.box(0,-.45,0,.9,.9,.9,hex("#fbfbf6"));const P={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};
   const pc=hex("#c8102e"),pk=hex("#1d1d2a"),s=.24;
   const face=(v,f)=>P[v].forEach(([a,b])=>{const c=v===1?pc:pk;if(f==="+y")d.box(a*s,.45,b*s,.15,.02,.15,c);else if(f==="-y")d.box(a*s,-.47,b*s,.15,.02,.15,c);else if(f==="+x")d.box(.46,a*s-.075,b*s,.02,.15,.15,c);else if(f==="-x")d.box(-.46,a*s-.075,b*s,.02,.15,.15,c);else if(f==="+z")d.box(a*s,b*s-.075,.46,.15,.15,.02,c);else d.box(a*s,b*s-.075,-.46,.15,.15,.02,c)});
   face(1,"+y");face(6,"-y");face(2,"+x");face(5,"-x");face(3,"+z");face(4,"-z");G3.mesh.dice=g3buf(d);
-  const t=new Geo();t.prism(0,0,0,.42,.16,14,WHITE);t.prism(0,.16,0,.3,.12,14,WHITE,0,0,.2);t.prism(0,.28,0,.17,.55,12,WHITE,0,0,.11);t.sphere(0,.98,0,.24,WHITE,10,8);t.star(0,1.38,0,.2,.08,.05,hex("#ffc94a"));G3.mesh.pawn=g3buf(t);
-  const fl=new Geo();fl.prism(0,0,0,.04,1.3,6,hex("#dddddd"));for(let i=0;i<5;i++){const a=i/5,b=(i+1)/5;fl.quad([a*.7,1.3,0],[b*.7,1.3,0],[b*.7,.88,0],[a*.7,.88,0],WHITE,2,a+.1,[0,0,1])}G3.mesh.flag=g3buf(fl);
-  const st=new Geo();for(let r=0;r<3;r++)st.box(0,r*.13,-r*.14,.55,.13,.16,hex(r%2?"#d0102e":"#f4f4f4"));G3.mesh.stand=g3buf(st);
-  const vg=new Geo();vg.box(0,0,0,1.3,.5,.9,hex("#d0102e"));vg.box(0,.5,0,1.3,.08,.9,hex("#f4f4f4"));vg.star(0,.95,0,.28,.11,.06,hex("#ffc94a"));vg.prism(-.55,.5,.35,.03,.7,6,hex("#ddd"));vg.prism(.55,.5,.35,.03,.7,6,hex("#ddd"));G3.mesh.virage=g3buf(vg);
-  const tb=new Geo();tb.box(0,0,0,15.2,.85,15.2,hex("#3a1a12"));tb.box(0,.85,0,14.8,.15,14.8,hex("#8f0a1f"));for(const x of[-6.8,6.8])for(const z of[-6.8,6.8])tb.box(x,-1.2,z,.6,1.2,.6,hex("#2a120c"));G3.mesh.table=g3buf(tb)}
-function pl3BoardTex(){const S=2048,c=document.createElement("canvas");c.width=c.height=S;const g=c.getContext("2d"),T=S/7;
+  const t=new Geo();t.prism(0,0,0,.36,.14,16,WHITE);t.prism(0,.14,0,.27,.1,16,WHITE,0,0,.18);t.prism(0,.24,0,.15,.5,14,WHITE,0,0,.1);t.prism(0,.74,0,.2,.06,14,WHITE);t.sphere(0,.95,0,.21,WHITE,12,9);t.star(0,1.3,0,.17,.07,.05,hex("#ffc94a"));G3.mesh.pawn=g3buf(t);
+  const fl=new Geo();fl.prism(0,0,0,.035,1.1,6,hex("#dddddd"));for(let i=0;i<5;i++){const a=i/5,b=(i+1)/5;fl.quad([a*.6,1.1,0],[b*.6,1.1,0],[b*.6,.74,0],[a*.6,.74,0],WHITE,2,a+.1,[0,0,1])}G3.mesh.flag=g3buf(fl);
+  const st=new Geo();for(let r=0;r<3;r++)st.box(0,r*.12,-r*.13,.42,.12,.15,hex(r%2?"#d0102e":"#f4f4f4"));G3.mesh.stand=g3buf(st);
+  const vg=new Geo();vg.box(0,0,0,1.1,.42,.7,hex("#d0102e"));vg.box(0,.42,0,1.1,.07,.7,hex("#f4f4f4"));vg.star(0,.85,0,.24,.1,.05,hex("#ffc94a"));vg.prism(-.48,.42,.28,.03,.6,6,hex("#ddd"));vg.prism(.48,.42,.28,.03,.6,6,hex("#ddd"));G3.mesh.virage=g3buf(vg);
+  const tb=new Geo();tb.box(0,0,0,15.2,.85,15.2,hex("#3a1a12"));tb.box(0,.85,0,14.8,.15,14.8,hex("#8f0a1f"));for(const x of[-6.8,6.8])for(const z of[-6.8,6.8])tb.box(x,-1.2,z,.6,1.2,.6,hex("#2a120c"));
+  const LC=hex("#5c0a18"),E=7-TS;for(const sgn of[-1,1]){tb.box(0,1.0,sgn*E,14,.035,.05,LC);tb.box(sgn*E,1.0,0,.05,.035,14,LC);tb.box(0,1.0,sgn*7,14,.035,.05,LC);tb.box(sgn*7,1.0,0,.05,.035,14,LC)}
+  for(let k=1;k<8;k++){const o=-7+k*TS;for(const sgn of[-1,1]){tb.box(o,1.0,sgn*(7-TS/2),.04,.035,TS,LC);tb.box(sgn*(7-TS/2),1.0,o,TS,.035,.04,LC)}}G3.mesh.table=g3buf(tb);
+  PSQ.forEach(q=>{if(q.m&&!G3.mesh["mon_"+q.m])G3.mesh["mon_"+q.m]=monGeo(q.m)})}
+function pl3BoardTex(){const S=2048,c=document.createElement("canvas");c.width=c.height=S;const g=c.getContext("2d"),T=S/8;
   const bg=g.createRadialGradient(S/2,S/2,100,S/2,S/2,S*.7);bg.addColorStop(0,"#a0102a");bg.addColorStop(1,"#3a0610");g.fillStyle=bg;g.fillRect(0,0,S,S);
-  g.save();g.globalAlpha=.16;g.fillStyle="#fff";starP(g,S/2,S/2+40,560,225);g.fill();g.restore();
-  g.fillStyle="#fff";g.textAlign="center";g.font="900 96px system-ui,sans-serif";g.fillText("PLATEAU DU SAHEL",S/2,T+150);g.font="700 46px system-ui,sans-serif";g.fillStyle="#ffc94a";g.fillText("Hamra w Bidha · depuis 1925",S/2,T+215);
-  PSQ.forEach((q,i)=>{const[,,gx,gy]=pl3Cell(i),x=gx*T,y=gy*T;const lg=g.createLinearGradient(x,y,x,y+T);lg.addColorStop(0,"#fffaf0");lg.addColorStop(1,"#efe3cc");g.fillStyle=lg;g.fillRect(x+4,y+4,T-8,T-8);
+  g.save();g.globalAlpha=.14;g.fillStyle="#fff";starP(g,S/2,S/2+60,470,190);g.fill();g.restore();
+  // carte stylisée du Sahel au centre
+  g.save();g.globalAlpha=.18;g.strokeStyle="#ffc94a";g.lineWidth=6;g.setLineDash([18,14]);g.beginPath();g.moveTo(S*.3,S*.36);g.bezierCurveTo(S*.45,S*.42,S*.55,S*.5,S*.7,S*.66);g.stroke();g.restore();
+  g.fillStyle="#fff";g.textAlign="center";g.font="900 92px system-ui,sans-serif";g.fillText("PLATEAU DU SAHEL",S/2,S/2-170);g.font="700 44px system-ui,sans-serif";g.fillStyle="#ffc94a";g.fillText("Hamra w Bidha · depuis 1925",S/2,S/2-110);
+  const wrap=(txt,max)=>{const w=txt.split(" "),L=[];let l="";w.forEach(x=>{if((l+" "+x).trim().length>max){L.push(l.trim());l=x}else l+=" "+x});L.push(l.trim());return L};
+  PSQ.forEach((q,i)=>{const[gx,gy]=plGrid(i),x=gx*T,y=gy*T;const lg=g.createLinearGradient(x,y,x,y+T);lg.addColorStop(0,"#fffaf0");lg.addColorStop(1,"#ecdcbf");g.fillStyle=lg;g.fillRect(x+4,y+4,T-8,T-8);
     g.strokeStyle="#5c0a18";g.lineWidth=4;g.strokeRect(x+4,y+4,T-8,T-8);g.fillStyle="#1d1d2a";g.textAlign="center";
-    const ic={go:"🏁",card:"🃏",ctrl:"🛑",tax:"💸",fan:"🎉",goctrl:"👮"}[q.k];
-    if(q.k==="p"){g.fillStyle=PCOL[q.g];g.fillRect(x+6,y+6,T-12,T*.24);g.fillStyle="#1d1d2a";g.font=`800 ${T*.13}px system-ui,sans-serif`;const w=q.n.split(" ");let l1=w[0],l2=w.slice(1).join(" ");if(l2.length>12)l2=l2.slice(0,11)+"…";
-      g.fillText(l1.slice(0,12),x+T/2,y+T*.5);if(l2)g.fillText(l2,x+T/2,y+T*.66);g.fillStyle="#8f0a1f";g.font=`900 ${T*.13}px system-ui,sans-serif`;g.fillText(q.v+" DT",x+T/2,y+T*.88)}
-    else{g.font=`${T*.36}px system-ui,sans-serif`;g.fillText(ic,x+T/2,y+T*.55);g.font=`800 ${T*.11}px system-ui,sans-serif`;const w=q.n.split(" ");g.fillText(w[0],x+T/2,y+T*.76);if(w[1])g.fillText(w.slice(1).join(" "),x+T/2,y+T*.89)}});
+    const ic={go:"🏁",card:"🃏",ctrl:"🛑",tax:"💸",fan:"🎉",goctrl:"👮",bus:"🚌"}[q.k];
+    if(q.k==="p"){g.fillStyle=PCOL[q.g];g.fillRect(x+6,y+6,T-12,T*.22);g.fillStyle="#1d1d2a";const L=wrap(q.n,11).slice(0,3);g.font=`800 ${T*(L.length>2?.115:.13)}px system-ui,sans-serif`;L.forEach((t,k)=>g.fillText(t,x+T/2,y+T*(.44+k*.15)));
+      g.fillStyle="#8f0a1f";g.font=`900 ${T*.13}px system-ui,sans-serif`;g.fillText(q.v+" DT",x+T/2,y+T*.9)}
+    else{g.font=`${T*.34}px system-ui,sans-serif`;g.fillText(ic,x+T/2,y+T*.48);g.font=`800 ${T*.11}px system-ui,sans-serif`;wrap(q.n,11).slice(0,2).forEach((t,k)=>g.fillText(t,x+T/2,y+T*(.7+k*.13)));if(q.v){g.fillStyle="#8f0a1f";g.font=`900 ${T*.12}px system-ui,sans-serif`;g.fillText(q.v+" DT",x+T/2,y+T*.93)}}});
   return g3tex(c)}
 function pl3Start(){if(!G3.ok)return false;const st=$("#plateau-st");st.insertBefore(G3.cv,st.firstChild);G3.cv.style.display="block";$("#plateau-cv").style.display="none";G3.on=true;G3.mode="plateau";
-  C3={c:CHAPS[0],key:"pitch",T:TH3.pitch,L:1e9,sp:0};Object.assign(P3,{x:PLX,y:0,z:-.9,lane:0,ph:0,sq:[1,1],kick:0,lean:0});ADV.objs=[];B3=null;PARTS=[];BALLS=[];Object.assign(ADV,{t:0,fire:0,inv:0,shake:0});
-  g3init();pl3Meshes();mascotTex();tpl3("pitch");if(!G3.boardTex)G3.boardTex=pl3BoardTex();size3();G3.extra=pl3Draw;G3.extraTex=pl3Tex;G3.cam={e:[PLX,19,14.5],t:[PLX,0,.6],f:56};PL3.ce=null;
+  C3={c:CHAPS[0],key:"pitch",T:TH3.pitch,L:1e9,sp:0};Object.assign(P3,{x:PLX,y:0,z:0,lane:0,ph:0,sq:[1,1],kick:0,lean:0});ADV.objs=[];B3=null;PARTS=[];BALLS=[];Object.assign(ADV,{t:0,fire:0,inv:0,shake:0});
+  g3init();pl3Meshes();mascotTex();tpl3("pitch");if(!G3.boardTex8){G3.boardTex8=pl3BoardTex()}size3();G3.extra=pl3Draw;G3.extraTex=pl3Tex;G3.spriteH=1.55;G3.cam={e:[PLX,15,11.4],t:[PLX,0,.9],f:56};PL3.ce=null;PL3.ct=null;PL3.focus=null;
   PL3.on=true;PL3.last=performance.now();cancelAnimationFrame(PL3.raf);PL3.raf=requestAnimationFrame(pl3Loop);pl3Music(true);return true}
-function pl3Stop(){PL3.on=false;cancelAnimationFrame(PL3.raf);pl3Music(false);if(G3.ok&&G3.cv.parentNode&&G3.cv.parentNode.id==="plateau-st"){G3.cv.style.display="none";$("#advwrap").insertBefore(G3.cv,$("#acv").nextSibling);G3.on=false;G3.mode="run";G3.cam=null;G3.extra=null;G3.extraTex=null}$("#plateau-cv").style.display="block"}
-// musique : les chants de l'Étoile en boucle, l'un après l'autre
+function pl3Stop(){PL3.on=false;cancelAnimationFrame(PL3.raf);pl3Music(false);G3.spriteH=null;G3.hideSprite=false;if(G3.ok&&G3.cv.parentNode&&G3.cv.parentNode.id==="plateau-st"){G3.cv.style.display="none";$("#advwrap").insertBefore(G3.cv,$("#acv").nextSibling);G3.on=false;G3.mode="run";G3.cam=null;G3.extra=null;G3.extraTex=null}$("#plateau-cv").style.display="block"}
 function pl3Music(on){const a=$("#bgm");if(!on||!PL3.mus){try{a.pause();a.onended=null;a.loop=true}catch(e){}seqStop();if(A.ctx)setCrowd(0);return}ac();setCrowd(.12);
   const L=(window.ESS_PLAYLIST||[]).map(p=>p.file);if(L.length){const play=()=>{a.loop=false;a.src="audio/"+L[PL3.songI%L.length];a.volume=Math.min(1,.42*SET.mus);a.play().catch(()=>{})};a.onended=()=>{PL3.songI++;play()};play()}
   else{seqStop();Seq.drums=true;Seq.chant=CHANTS[PL3.songI%CHANTS.length];Seq.chantVol=.32;seqStart(Seq.chant.bpm)}}
-function pl3Tok(p,k){const[cx,cz]=pl3Cell(p.pos),o=[[-.45,-.45],[.45,-.45],[-.45,.45],[.45,.45]][k];return[cx+o[0],PLY,cz+o[1]]}
-function pl3Loop(now){if(!PL3.on)return;const dt=Math.min(.05,(now-PL3.last)/1000);PL3.last=now;ADV.t+=dt;P3.ph+=dt*4;
-  // caméra : vue d'ensemble, elle se rapproche du pion qui avance
-  let tg=[PLX,0,.9],e=[PLX,15,11.4];const a=PL&&PL.anim;if(a){const k=PL.ps.indexOf(a.p),[cx,cz]=pl3Cell(a.cur);tg=[PLX+(cx-PLX)*.55,0,.6+(cz-.6)*.55];e=[tg[0],10.5,tg[2]+8]}
+function pl3Focus(i){if(PL3.on){const[mx,mz]=pl3Mon(i);PL3.focus={x:mx,z:mz,t:2}}}
+function pl3Tok(pos,k){const[cx,cz]=pl3Cell(pos),o=[[0,0],[.42,-.42],[-.42,.42],[.42,.42]][k];return[cx+(k?o[0]:-.2),PLY,cz+(k?o[1]:-.2)]}
+function pl3TokPos(p,k){let pos=pl3Tok(p.pos,k),hop=0;const a=PL.anim;if(a&&a.p===p&&!a.wait){const from=pl3Tok((a.cur+NSQ-1)%NSQ,k),to=pl3Tok(a.cur,k),e=Math.min(1,(performance.now()-(a.t0||0))/150);pos=[from[0]+(to[0]-from[0])*e,PLY,from[2]+(to[2]-from[2])*e];hop=Math.sin(e*Math.PI)*.8}return[pos,hop]}
+function pl3Loop(now){if(!PL3.on)return;const dt=Math.min(.05,(now-PL3.last)/1000);PL3.last=now;ADV.t+=dt;
+  // la mascotte = pion du joueur 1
+  const p0=PL&&PL.ps.find(p=>p.i===0);if(p0&&!p0.out){const[pos,hop]=pl3TokPos(p0,0);P3.x=pos[0];P3.z=pos[2];P3.y=hop;P3.ph+=dt*(hop>0?10:3);G3.hideSprite=false;const isCur=plCur()===p0;P3.sq=hop>0?[.94,1.07]:[1,1];P3.lean=isCur?Math.sin(ADV.t*2)*.3:0}else G3.hideSprite=true;
+  let tg=[PLX,0,.9],e=[PLX,15,11.4];const a=PL&&PL.anim;
+  if(PL3.focus&&PL3.focus.t>0){PL3.focus.t-=dt;tg=[PL3.focus.x,.5,PL3.focus.z];e=[PL3.focus.x,5.2,PL3.focus.z+5.8]}
+  else if(a&&!a.wait){const[cx,cz]=pl3Cell(a.cur);tg=[PLX+(cx-PLX)*.55,0,.9+(cz-.9)*.55];e=[tg[0],10.5,tg[2]+8]}
   else if(PL3.dice&&PL3.dice.t<1.2){tg=[PLX,0,1.8];e=[PLX,9.5,9]}
-  const kk=1-Math.exp(-dt*3);PL3.ce=PL3.ce?lerp3(PL3.ce,e,kk):e;PL3.ct=PL3.ct?lerp3(PL3.ct,tg,kk):tg;G3.cam={e:[PL3.ce[0]+Math.sin(ADV.t*.2)*.6,PL3.ce[1],PL3.ce[2]],t:PL3.ct,f:56};
+  const kk=1-Math.exp(-dt*3);PL3.ce=PL3.ce?lerp3(PL3.ce,e,kk):e;PL3.ct=PL3.ct?lerp3(PL3.ct,tg,kk):tg;G3.cam={e:[PL3.ce[0]+Math.sin(ADV.t*.2)*.4,PL3.ce[1],PL3.ce[2]],t:PL3.ct,f:56};
   if(PL3.dice)PL3.dice.t+=dt;
   for(const p of PARTS){p.vy-=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.life-=p.dec*dt;p.size=Math.max(.02,p.size+p.grow*dt)}PARTS=PARTS.filter(p=>p.life>0);ADV.shake=Math.max(0,ADV.shake-dt);
   try{draw3D(dt)}catch(e){console.warn(e)}PL3.raf=requestAnimationFrame(pl3Loop)}
 function pl3Roll(v){PL3.dice={t:0,v,sp:[[Math.random()*8+6,Math.random()*6+4,Math.random()*8+6],[Math.random()*8+6,Math.random()*6+4,Math.random()*8+6]],ry:[Math.random()*6.28,Math.random()*6.28]}}
 const DFACE={1:[0,0],6:[Math.PI,0],2:[0,Math.PI/2],5:[0,-Math.PI/2],3:[-Math.PI/2,0],4:[Math.PI/2,0]};
 function pl3Draw(){if(!PL)return;const t=ADV.t;drawMesh(G3.mesh.table,M4.trs(PLX,0,0,0,1));
-  // dés
-  const D=PL3.dice;PL.dice.forEach((v,k)=>{let x=PLX-.8+k*1.6,z=2.5,y=PLY+.45,rx=DFACE[v][0],rz=DFACE[v][1],ry=D?D.ry[k]:k*.6;
+  const D=PL3.dice;PL.dice.forEach((v,k)=>{let x=PLX-.8+k*1.6,z=1.6,y=PLY+.45,rx=DFACE[v][0],rz=DFACE[v][1],ry=D?D.ry[k]:k*.6;
     if(D&&D.t<1){const e=Math.min(1,D.t/.95),r=Math.pow(1-e,2.2);rx+=D.sp[k][0]*r;ry+=D.sp[k][1]*r;rz+=D.sp[k][2]*r;x+=(1-e)*(k?3.5:-3.5);z+=(1-e)*2.5;y+=Math.abs(Math.sin(e*Math.PI*2.6))*(1-e)*2.2}
-    drawMesh(G3.mesh.dice,M4.eul(x,y,z,rx,ry,rz,1))});
-  // propriétés : drapeaux et constructions
-  PSQ.forEach((q,i)=>{if(q.k!=="p")return;const o=PL.own[i];if(o==null)return;const[cx,cz,gx,gy]=pl3Cell(i),pl=PL.ps.find(p=>p.i===o);if(!pl)return;const col=hex(pl.col);
-    const ox=gx===0?-.75:gx===6?.75:.62,oz=gy===0?-.75:gy===6?.75:-.62;drawMesh(G3.mesh.flag,M4.trs(cx+ox,PLY,cz+oz,0,1),col);
-    const L=PL.lvl[i];if(L===4)drawMesh(G3.mesh.virage,M4.trs(cx,PLY,cz-(gy===6?.25:gy===0?-.25:0),0,.8));else for(let j=0;j<L;j++)drawMesh(G3.mesh.stand,M4.trs(cx-.45+j*.45,PLY,cz+.25,0,.75))});
-  // pions
-  PL.ps.forEach((p,k)=>{if(p.out)return;let pos=pl3Tok(p,k);const a=PL.anim;if(a&&a.p===p){const prev={pos:(a.cur+23)%24},from=pl3Tok(prev,k),to=pl3Tok({pos:a.cur},k),e=Math.min(1,(performance.now()-(a.t0||0))/150);
-      pos=[from[0]+(to[0]-from[0])*e,PLY+Math.sin(e*Math.PI)*.9,from[2]+(to[2]-from[2])*e]}
-    const isCur=PL.ps[PL.turn]===p&&!PL.over,bob=isCur&&!a?Math.abs(Math.sin(t*3))*.12:0;drawMesh(G3.mesh.pawn,M4.trs(pos[0],pos[1]+bob,pos[2],t*(isCur?1.2:.2),1.05),hex(p.col))})}
+    drawMesh(G3.mesh.dice,M4.eul(x,y,z,rx,ry,rz,.85))});
+  // monuments, drapeaux et constructions
+  PSQ.forEach((q,i)=>{const[mx,mz,d]=pl3Mon(i),mesh=G3.mesh["mon_"+q.m];if(mesh){const own=PL.own[i]!=null,pulse=PL3.focus&&PL3.focus.t>0&&Math.abs(PL3.focus.x-mx)<.01&&Math.abs(PL3.focus.z-mz)<.01?1+Math.sin(t*10)*.03:1;drawMesh(mesh,M4.trs(mx,PLY,mz,d.ry,.88*pulse),own?[1.08,1.05,1,1]:[.92,.9,.88,1])}
+    if(q.k!=="p"&&q.k!=="bus")return;const o=PL.own[i];if(o==null)return;const pl=PL.ps.find(p=>p.i===o);if(!pl)return;const col=hex(pl.col),[cx,cz]=pl3Cell(i);
+    drawMesh(G3.mesh.flag,M4.trs(cx-d.ix*.55+d.tx*.55,PLY,cz-d.iz*.55+d.tz*.55,d.ry,.9),col);
+    const L=PL.lvl[i];if(L===4)drawMesh(G3.mesh.virage,M4.trs(mx+d.ix*.95,PLY,mz+d.iz*.95,d.ry,.75));else for(let j=0;j<L;j++)drawMesh(G3.mesh.stand,M4.trs(mx+d.ix*.85+d.tx*(j-1)*.45,PLY,mz+d.iz*.85+d.tz*(j-1)*.45,d.ry,1))});
+  // pions des autres joueurs
+  PL.ps.forEach((p,k)=>{if(p.out||p.i===0)return;const[pos,hop]=pl3TokPos(p,k);const isCur=PL.ps[PL.turn]===p&&!PL.over,bob=isCur&&!PL.anim?Math.abs(Math.sin(t*3))*.12:0;
+    drawMesh(G3.mesh.pawn,M4.trs(pos[0],pos[1]+hop+bob,pos[2],t*(isCur?1.2:.2),1.0),hex(p.col))})}
 function pl3Tex(Tp){const gl=G3.gl;if(!G3.boardQ){G3.boardQ=gl.createBuffer();const y=PLY+.012,x0=PLX-7,x1=PLX+7,z0=-7,z1=7;gl.bindBuffer(gl.ARRAY_BUFFER,G3.boardQ);
     gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([x0,y,z0,0,0,x1,y,z0,1,0,x1,y,z1,1,1,x0,y,z0,0,0,x1,y,z1,1,1,x0,y,z1,0,1]),gl.STATIC_DRAW)}
-  gl.bindTexture(gl.TEXTURE_2D,G3.boardTex);gl.bindBuffer(gl.ARRAY_BUFFER,G3.boardQ);gl.vertexAttribPointer(Tp.a.p,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(Tp.a.uv,2,gl.FLOAT,false,20,12);gl.uniform3fv(Tp.u.uOff,[0,0,0]);gl.uniform1f(Tp.u.uAmb,.82);gl.drawArrays(gl.TRIANGLES,0,6)}
-function pl3Fx(kind,i){if(!PL3.on)return;const[cx,cz]=pl3Cell(i);
-  if(kind==="buy"){partAdd(cx,PLY+.4,cz,40,{sp:3,up:1.6,c:[1,.85,.3,1],size:.13,dec:1,g:6,add:true});SFX.claps(A.ctx.currentTime,.6)}
+  gl.bindTexture(gl.TEXTURE_2D,G3.boardTex8);gl.bindBuffer(gl.ARRAY_BUFFER,G3.boardQ);gl.vertexAttribPointer(Tp.a.p,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(Tp.a.uv,2,gl.FLOAT,false,20,12);gl.uniform3fv(Tp.u.uOff,[0,0,0]);gl.uniform1f(Tp.u.uAmb,.82);gl.drawArrays(gl.TRIANGLES,0,6)}
+function pl3Fx(kind,i){if(!PL3.on)return;const[cx,cz]=kind==="go"?pl3Cell(i):pl3Mon(i);
+  if(kind==="buy"){partAdd(cx,PLY+.6,cz,40,{sp:3,up:1.6,c:[1,.85,.3,1],size:.13,dec:1,g:6,add:true});SFX.claps(A.ctx.currentTime,.6)}
   else if(kind==="virage"){for(let k=0;k<3;k++)partAdd(cx,PLY+.6,cz,30,{sp:1.2,vy:5,c:[1,.4,.15,1],size:.22,dec:1.3,g:2,add:true});partAdd(cx,PLY+1,cz,8,{sp:.5,vy:1.5,c:[.85,.12,.15,.35],size:1.6,grow:1.2,dec:.5,g:-.3});SFX.roar()}
   else if(kind==="rent"){partAdd(cx,PLY+.6,cz,24,{sp:2.5,c:[1,.3,.3,1],size:.12,dec:1.4,g:5,add:true})}
   else if(kind==="go"){partAdd(cx,PLY+.5,cz,50,{sp:3,up:1.8,c:[1,1,1,1],size:.12,dec:1,g:6,add:true})}}
