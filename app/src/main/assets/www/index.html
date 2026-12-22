@@ -177,7 +177,7 @@ h3{margin:0 0 8px}
 @keyframes bulbs{to{background-position:0 10px}}
 .cab-win{position:relative;height:126px;margin:8px 0;border-radius:14px;padding:5px;background:linear-gradient(#ffe08a,#b8862a 40%,#6a4606);box-shadow:inset 0 2px 6px rgba(0,0,0,.6),0 0 0 1px #3a2506}
 .cab-win canvas{width:100%;height:100%;display:block;border-radius:10px;background:#2a0a10}
-.pl{position:absolute;top:50%;width:0;height:0;border:8px solid transparent;transform:translateY(-50%);filter:drop-shadow(0 0 4px #ffc94a)}.pl.l{left:-2px;border-left-color:#ffe08a}.pl.r{right:-2px;border-right-color:#ffe08a}
+.payl{position:absolute;top:50%;width:0;height:0;border:8px solid transparent;transform:translateY(-50%);filter:drop-shadow(0 0 4px #ffc94a)}.payl.l{left:-2px;border-left-color:#ffe08a}.payl.r{right:-2px;border-right-color:#ffe08a}
 .glass{position:absolute;inset:5px;border-radius:10px;pointer-events:none;background:linear-gradient(172deg,rgba(255,255,255,.3) 0%,rgba(255,255,255,.07) 26%,transparent 42%,transparent 80%,rgba(255,255,255,.06))}
 .bigwin{position:absolute;inset:5px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;opacity:0;transform:scale(.7);transition:opacity .2s,transform .4s cubic-bezier(.2,1.6,.4,1);background:radial-gradient(circle,rgba(30,4,8,.78),rgba(30,4,8,.4))}
 .bigwin.show{opacity:1;transform:none}.bigwin small{font-size:11.5px;font-weight:900;letter-spacing:3px;color:#ffe9a8;text-align:center}.bigwin b{font-size:34px;font-weight:900;color:#ffc94a;text-shadow:0 2px 0 #7a5208,0 0 18px rgba(255,201,74,.85)}.bigwin.l3 b{font-size:38px;animation:pulse .3s infinite alternate}.bigwin.l2 small{color:#fff}
@@ -205,6 +205,73 @@ h3{margin:0 0 8px}
 .vgc{position:relative;min-height:84px;border-radius:12px;background:rgba(255,255,255,.06);border:1.5px dashed rgba(255,255,255,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px;font-size:11px;gap:3px}
 .vgc b{font-size:15px}.vgc.on{background:linear-gradient(160deg,#fff8ea,#f1dcb0);color:#5c0a18;border:2px solid #d4a84a}.vgc em{position:absolute;top:4px;right:6px;font-style:normal;font-weight:900;font-size:11px}
 .hero2{background:radial-gradient(120% 140% at 100% 0%,#fff0a0 0%,#ffc94a 26%,#d97a10 60%,#7a3a06 100%);box-shadow:0 6px 0 #5c3008,0 14px 30px rgba(0,0,0,.45)}.hero2 .hgo{color:#7a3a06}.hero2 .ht,.hero2 .hs{text-shadow:0 2px 6px rgba(0,0,0,.45)}
+/* ===== design Rouge & Blanc (écrans principaux) ===== */
+:root{--rr:#c8102e;--gold2:#d4af37;--sf:#f4f5f7;--ink:#1d1d2a;--mut:#6b7280;--ok:#16a34a}
+.screen.light{background:var(--sf);color:var(--ink)}
+body.hasnav .screen.light{padding-bottom:96px}
+.light .top h2{color:var(--ink);font-size:18px}.light .back{background:#fff;color:var(--rr);box-shadow:0 2px 10px rgba(16,24,40,.08)}.light .pill{background:#fde8eb;color:var(--rr)}
+.light .card{background:#fff;border:1px solid #eceef2;box-shadow:0 6px 18px rgba(16,24,40,.06);color:var(--ink)}
+.light .btn{background:var(--rr);box-shadow:0 6px 16px rgba(200,16,46,.22);border-radius:16px}.light .btn:active{box-shadow:0 2px 6px rgba(200,16,46,.2)}
+.light .btn.white{background:#fff;color:var(--rr);border:1.5px solid var(--rr);box-shadow:none}.light .btn.white .sub{color:#8f0a1f;opacity:.8}
+.light .btn.ghost{background:#eceef2;color:var(--ink);border:0;box-shadow:none}
+.light .foot{color:var(--mut);opacity:1}
+.light .sntab td{border-top-color:#f0f1f4}.light .sntab th{color:var(--mut);opacity:1}.light .sntab tr.me td{color:var(--rr)}
+.light .snbar{background:#eceef2}.light .snlg{color:var(--rr)}.light .snres>div{border-top-color:#f0f1f4}.light .snres>div.me{color:var(--rr)}
+.light .sntabs button{background:#eceef2;color:var(--ink)}.light .sntabs button.on{background:var(--rr);color:#fff}.light .tdot{box-shadow:0 0 0 1.5px rgba(0,0,0,.12)}
+.light .snstats b{color:var(--ink)}.light .snstats small{color:var(--mut);opacity:1}.light .snleg{color:var(--mut)}
+.light .q{color:var(--ink)}.light .opt{background:#fff;color:var(--ink);border-color:#e3e5ea}.light .opt.ok{background:#e7f7ec;border-color:var(--ok)}.light .opt.ko{background:#fde8eb;border-color:var(--rr)}
+.light .snwelcome{position:relative;overflow:hidden;padding-top:140px}.light .snwelcome:before{content:"";position:absolute;left:0;right:0;top:0;height:126px;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(255,255,255,1)),url(img/ph/celebration.jpg) center 35%/cover,linear-gradient(135deg,#d0102e,#7a0717)}
+.light .snwelcome>*{position:relative}
+.ph{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,2,4,0) 25%,rgba(20,2,6,.88)),var(--img) center/cover no-repeat,linear-gradient(135deg,#d0102e,#7a0717);transition:transform .5s}
+/* en-tête */
+.home{gap:14px}.hh{display:flex;align-items:center;gap:10px}.hlogo{width:42px;height:42px;flex:none;filter:drop-shadow(0 3px 6px rgba(200,16,46,.35))}
+.hht{flex:1;min-width:0}.hht b{font-size:17px;font-weight:900;letter-spacing:.5px;color:var(--rr)}.hht small{display:block;font-size:11.5px;color:var(--mut);margin-top:1px}
+.tagp{display:inline-block;margin-left:7px;font-size:9.5px;font-weight:900;letter-spacing:1px;color:var(--rr);border:1.5px solid var(--rr);border-radius:99px;padding:2px 7px;vertical-align:2px}
+.hpts{border:0;background:#fff;border-radius:99px;padding:8px 12px;font-weight:900;font-size:14px;color:var(--ink);box-shadow:0 3px 10px rgba(16,24,40,.08)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:10.5px;font-weight:900;letter-spacing:.4px;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.92);color:var(--rr)}.badge.gold{background:#fff6d6;color:#8a6a08}.badge.red{background:#fde8eb;color:var(--rr)}
+/* grande carte photo */
+.hhero{position:relative;height:230px;border:0;border-radius:24px;overflow:hidden;padding:0;text-align:left;color:#fff;cursor:pointer;box-shadow:0 12px 30px rgba(200,16,46,.22)}
+.hhero .ph{background:linear-gradient(180deg,rgba(10,2,4,.05) 20%,rgba(120,6,20,.92)),var(--img) center 60%/cover no-repeat,linear-gradient(135deg,#d0102e,#7a0717)}
+.hhero:active .ph{transform:scale(1.03)}.hh-t{position:absolute;left:18px;right:18px;bottom:16px;display:flex;flex-direction:column;gap:5px}.hh-t b{font-size:25px;font-weight:900;line-height:1.05}.hh-t>span:not(.badge){font-size:13px;opacity:.95;line-height:1.35}
+.hh-t .badge{align-self:flex-start}.hh-t em{align-self:flex-start;font-style:normal;margin-top:4px;background:#fff;color:var(--rr);font-weight:900;font-size:13.5px;padding:8px 15px;border-radius:99px}
+/* bandeau matchday */
+.mday{width:100%;border:0;border-radius:20px;padding:12px 14px;color:#fff;text-align:left;background:linear-gradient(135deg,#d8162f,#9c0a20);box-shadow:0 10px 24px rgba(200,16,46,.28);display:flex;flex-direction:column;gap:8px;cursor:pointer}
+.mh{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;font-weight:900;letter-spacing:1.4px;opacity:.95}.mh i{font-style:normal;background:#fff;color:var(--rr);padding:3px 9px;border-radius:99px;letter-spacing:.5px}
+.mb{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}.mt{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:900}.mt.r{justify-content:flex-end}.mt .shd{filter:none}.mt .shd i{width:34px;height:40px;background-color:#fff}
+.mc{background:#fff;color:var(--ink);border-radius:12px;padding:7px 12px;text-align:center}.mc b{display:block;font-size:14px;font-weight:900;color:var(--rr);letter-spacing:.5px}.mc small{font-size:10.5px;color:var(--mut);font-weight:700}
+.mf{font-size:11.5px;opacity:.85}
+.pills{display:flex;flex-wrap:wrap;gap:7px}.pl{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;padding:6px 11px;border-radius:99px;background:#fff;border:1px solid #eceef2;color:var(--ink)}.pl.fire{background:#fff6d6;border-color:#f3dc8a;color:#8a5a08}.pl.red{background:var(--rr);color:#fff;border-color:var(--rr)}.pl.soft{color:var(--mut)}.pl sup{font-size:9px}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px}.sec h4{margin:0;font-size:13px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink)}.sec button{border:0;background:none;color:var(--rr);font-weight:800;font-size:13px;cursor:pointer}
+/* carrousel des grands jeux */
+.hcar{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}.hcar::-webkit-scrollbar{display:none}
+.gcard{position:relative;flex:none;width:72%;max-width:300px;height:200px;border:0;border-radius:20px;overflow:hidden;scroll-snap-align:start;padding:0;text-align:left;color:#fff;cursor:pointer;box-shadow:0 8px 20px rgba(16,24,40,.14)}
+.gcard:active .ph{transform:scale(1.04)}.gt{position:absolute;left:14px;right:14px;bottom:13px;display:flex;flex-direction:column;gap:4px}.gt .badge{align-self:flex-start}.gt b{font-size:19px;font-weight:900;line-height:1.1}.gt>span{font-size:12.5px;opacity:.92;line-height:1.3}
+/* cartes mini-jeux */
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mcard{position:relative;border:1px solid #eceef2;background:#fff;border-radius:18px;padding:13px;text-align:left;display:flex;flex-direction:column;gap:3px;cursor:pointer;box-shadow:0 4px 14px rgba(16,24,40,.05);color:var(--ink)}
+.mcard:active{transform:scale(.98)}.mcard .mi{width:38px;height:38px;border-radius:12px;background:#fde8eb;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:6px}.mcard .badge{position:absolute;top:12px;right:10px}
+.mcard b{font-size:14.5px;font-weight:900}.mcard small{font-size:11.5px;color:var(--mut)}
+/* archives */
+.hstrip{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}.hstrip::-webkit-scrollbar{display:none}
+.atile{position:relative;flex:none;width:118px;height:150px;border:0;border-radius:16px;overflow:hidden;padding:0;color:#fff;text-align:left;cursor:pointer;box-shadow:0 6px 14px rgba(16,24,40,.12)}
+.atile>span:last-child{position:absolute;left:9px;right:9px;bottom:9px;display:flex;flex-direction:column}.atile i{font-style:normal;font-size:9.5px;font-weight:900;letter-spacing:1px;color:#ffd76b}.atile b{font-size:12.5px;line-height:1.15}
+.hstats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:14px 8px}.hstats b{font-size:22px;font-weight:900;color:var(--rr)}.hstats small{display:block;font-size:11px;color:var(--mut);margin-top:2px}
+/* barre de navigation */
+.bnav{position:fixed;left:50%;transform:translate(-50%,120%);bottom:max(10px,env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:460px;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(255,255,255,.97);border:1px solid #eceef2;border-radius:22px;padding:7px 4px;box-shadow:0 10px 30px rgba(16,24,40,.16);transition:transform .3s cubic-bezier(.2,.9,.3,1)}
+.bnav.on{transform:translate(-50%,0)}.bnav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;color:#8a8f9e;font-size:10.5px;font-weight:800;cursor:pointer;padding:4px 0}
+.bnav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.bnav svg .dot{fill:currentColor;stroke:none}
+.bnav button.on{color:var(--rr)}.bnav button.on svg path:not(.st){fill:rgba(200,16,46,.14)}.bnav button.on span{position:relative}.bnav button.on span:after{content:"";position:absolute;left:50%;bottom:-6px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--rr)}
+/* histoire en images */
+.tl{display:flex;flex-direction:column;gap:14px}.tlhero{position:relative;height:190px;border-radius:22px;overflow:hidden;color:#fff}.tlhero>span:last-child{position:absolute;left:16px;bottom:14px;display:flex;flex-direction:column}.tlhero i{font-style:normal;font-size:10.5px;letter-spacing:2px;font-weight:900;color:#ffd76b}.tlhero b{font-size:26px;font-weight:900}.tlhero small{opacity:.85}
+.light .ev{padding:0;overflow:hidden}.evph{position:relative;height:150px}.evph .ph{background:linear-gradient(180deg,rgba(10,2,4,0) 45%,rgba(20,2,6,.7)),var(--img) center 30%/cover no-repeat,linear-gradient(135deg,#d0102e,#7a0717)}.evph i{position:absolute;left:12px;bottom:10px;font-style:normal;font-weight:900;font-size:13px;background:var(--rr);color:#fff;padding:5px 11px;border-radius:99px}
+.light .ev p{padding:12px 14px 14px;margin:0;color:var(--ink);font-size:14.5px;line-height:1.5}
+/* profil */
+.pcard{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#d8162f,#9c0a20);color:#fff;border-radius:22px;padding:16px;box-shadow:0 10px 24px rgba(200,16,46,.25)}.pcard b{font-size:18px;display:block}.pcard span{display:block;font-size:12.5px;opacity:.9}.pcard .pl{display:inline-flex;background:#fff;color:var(--rr);border:0}
+.pav{width:74px;height:74px;flex:none;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:36px;overflow:hidden;box-shadow:0 0 0 3px rgba(255,255,255,.5)}.pav img{width:88%;height:88%;object-fit:contain}
+.plist{padding:6px 12px}.plist>div{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f0f1f4}.plist>div:first-child{border:0}.plist .rk{width:30px;height:30px;border-radius:50%;background:#fde8eb;display:flex;align-items:center;justify-content:center;font-size:15px}.plist b{flex:1;font-size:14px}.plist em{font-style:normal;font-weight:900;color:var(--rr)}
+.plist>div.me{background:#fff5f6;margin:0 -12px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--rr)}
+.jsec{margin:6px 0 -2px}.mt .shd b{display:none}.light .stage{color:#fff}.light .tl{border:0!important;padding-left:0!important}.light .tl:before,.light .ev:before{display:none!important}
+.gcard.wide{width:100%;max-width:none;height:160px}
 </style>
 </head>
 <body>
@@ -212,28 +279,35 @@ h3{margin:0 0 8px}
 <canvas id="fx"></canvas>
 
 <!-- MENU -->
-<section class="screen on" id="s-menu"><div class="wrap">
-  <svg class="star" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#d0102e" stroke="#fff" stroke-width="4"/><polygon fill="#fff" points="50,14 59.4,38.6 85.6,38.6 64.3,54.4 72.4,79.4 50,64 27.6,79.4 35.7,54.4 14.4,38.6 40.6,38.6"/></svg>
-  <h1>Najm Sahel<small>LE JEU DU VIRAGE</small></h1>
-  <p style="text-align:center;margin:0 0 4px;color:var(--muted)">Hamra w Bidha · Sousse · depuis 1925</p>
-  <button class="hero" data-go="plateau"><span class="hb">⭐ 3D · 2 À 4 JOUEURS</span><span class="hi">🎲</span><span class="ht">Le Plateau du Sahel</span><span class="hs">Achète le Ribat de Monastir, l'amphithéâtre d'El Jem, la médina de Sousse… avec la mascotte en héros. 2 à 4 joueurs.</span><span class="hgo">Jouer ▶</span></button>
-  <button class="hero hero2" data-go="village"><span class="hb">⭐ NOUVEAU</span><span class="hi">🏗️</span><span class="ht">Le Chantier du Stade</span><span class="hs">Fais tourner la machine à 3 rouleaux et rénove le Stade olympique de Sousse en 3D : tribunes, 35 000 sièges, pelouse, toit… Chambre les stades rivaux !</span><span class="hgo">Jouer ▶</span></button>
-  <button class="btn white" data-go="aventure"><span class="ic">🗺️</span><span>L'Aventure du Supporter<span class="sub">10 chapitres en 3D, boss et maillots à débloquer</span></span></button>
-  <button class="btn" data-go="saison"><span class="ic">🏆</span><span>Saison de l'Étoile<span class="sub">Ligue 1 Pro 2026-27 avec les 16 vrais clubs, matchs en direct 3D</span></span></button>
-  <button class="btn white" data-go="jeux"><span class="ic">🎮</span><span>Salle de jeux<span class="sub">Tirs au but 3D, coup franc, jongles, tifos, duel…</span></span></button>
-  <button class="btn" data-go="capo"><span class="ic">🎤</span><span>Capo du Virage<span class="sub">Mène la tribune au rythme des vrais chants</span></span></button>
-  <button class="btn" data-go="rythme"><span class="ic">🥁</span><span>Tambour du Virage<span class="sub">Tape au rythme et enflamme la tribune</span></span></button>
-  <button class="btn" data-go="quiz"><span class="ic">❓</span><span>Quiz de l'Étoile<span class="sub">10 questions sur l'histoire du club</span></span></button>
-  <button class="btn" data-go="ambiance"><span class="ic">📣</span><span>Ambiance Stade<span class="sub">Chants, foule, craquage… et tes propres chants</span></span></button>
-  <button class="btn ghost" data-go="histoire"><span class="ic">⭐</span><span>Histoire du club<span class="sub">Un siècle de gloire, de 1925 à aujourd'hui</span></span></button>
-  <div class="grid"><button class="btn ghost small" data-go="vest">👕 Vestiaire</button><button class="btn ghost small" data-go="reglages">⚙️ Réglages</button></div>
-  <div class="card" style="display:flex;justify-content:space-around;text-align:center">
-    <div><div style="font-size:24px;font-weight:900" id="best-w">0</div><div style="font-size:12px;opacity:.7">Étoiles</div></div>
-    <div><div style="font-size:24px;font-weight:900" id="best-r">0</div><div style="font-size:12px;opacity:.7">Record Tambour</div></div>
-    <div><div style="font-size:24px;font-weight:900" id="best-q">0/10</div><div style="font-size:12px;opacity:.7">Record Quiz</div></div>
+<section class="screen on light" id="s-menu"><div class="wrap home">
+  <header class="hh"><svg class="hlogo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#c8102e"/><polygon fill="#fff" points="50,16 58.8,39 83.3,39 63.4,53.8 71,77.2 50,62.8 29,77.2 36.6,53.8 16.7,39 41.2,39"/></svg>
+    <div class="hht"><div><b>NAJM SAHEL</b><span class="tagp">ROUGE &amp; BLANC</span></div><small>Étoile Sportive du Sahel · 1925 · Sousse</small></div>
+    <button class="hpts" data-go="profil"><span id="best-w">0</span> ⭐</button></header>
+  <button class="hhero" data-go="village" style="--img:url(img/ph/stade.jpg)"><span class="ph"></span><span class="hh-t"><span class="badge gold">⭐ NOUVEAU · 3D</span><b>Le Chantier du Stade</b><span>Rénove le Stade olympique de Sousse : tribunes, 35 000 sièges, pelouse, toit…</span><em>Jouer ▶</em></span></button>
+  <div id="h-match"></div>
+  <div class="pills" id="h-pills"></div>
+  <div class="sec"><h4>Les grands jeux</h4><button data-go="jeux">Tout voir ›</button></div>
+  <div class="hcar">
+    <button class="gcard" data-go="plateau" style="--img:url(img/ph/arabe.jpg)"><span class="ph"></span><span class="gt"><i class="badge">🎲 2 à 4 joueurs</i><b>Le Plateau du Sahel</b><span>El Jem, le Ribat, la médina… avec la mascotte</span></span></button>
+    <button class="gcard" data-go="saison" style="--img:url(img/ph/celebration.jpg)"><span class="ph"></span><span class="gt"><i class="badge">🏆 Ligue 1 · 2026-27</i><b>Saison de l'Étoile</b><span>Les 16 vrais clubs et le match en direct 3D</span></span></button>
+    <button class="gcard" data-go="aventure" style="--img:url(img/ph/equipe1925.jpg)"><span class="ph"></span><span class="gt"><i class="badge">🗺️ 10 chapitres</i><b>L'Aventure du Supporter</b><span>Un siècle d'histoire à traverser en 3D</span></span></button>
+    <button class="gcard" data-go="capo" style="--img:url(img/ph/champions.jpg)"><span class="ph"></span><span class="gt"><i class="badge">🎤 Vrais chants</i><b>Capo du Virage</b><span>Tifos, fumigènes et craquages</span></span></button>
   </div>
+  <div class="sec"><h4>Mini-jeux</h4><button data-go="jeux">Salle de jeux ›</button></div>
+  <div class="mgrid" id="h-mini"></div>
+  <div class="sec"><h4>Légendes &amp; archives</h4><button data-go="histoire">Histoire ›</button></div>
+  <div class="hstrip" id="h-arch"></div>
+  <div class="card hstats"><div><b id="best-r">0</b><small>Record Tambour</small></div><div><b id="best-q">0/10</b><small>Record Quiz</small></div><div><b id="h-streak">1</b><small>Jours de suite</small></div></div>
   <p class="foot">Jeu de fans non officiel, sans lien avec le club ni avec les groupes de supporters. Les chants intégrés sont des créations originales ; ajoute tes propres enregistrements dans « Ambiance Stade ».</p>
 </div></section>
+<nav class="bnav" id="bnav">
+  <button data-nav="menu"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Accueil</span></button>
+  <button data-nav="jeux"><svg viewBox="0 0 24 24"><path d="M6 8h12a4 4 0 0 1 4 4v1a4 4 0 0 1-7 2.6L14 15h-4l-1 .6A4 4 0 0 1 2 13v-1a4 4 0 0 1 4-4z"/><path d="M7 11v3M5.5 12.5h3" class="st"/><circle cx="16" cy="11.5" r=".9" class="dot"/><circle cx="18" cy="13.5" r=".9" class="dot"/></svg><span>Jeux</span></button>
+  <button data-nav="live"><svg viewBox="0 0 24 24" class="ln"><circle cx="12" cy="12" r="2.2" class="dot"/><path d="M8 8a5.6 5.6 0 0 0 0 8M16 8a5.6 5.6 0 0 1 0 8M5.2 5.2a9.6 9.6 0 0 0 0 13.6M18.8 5.2a9.6 9.6 0 0 1 0 13.6" class="st"/></svg><span>Live</span></button>
+  <button data-nav="classement"><svg viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9.5 17h5" class="st"/></svg><span>Classement</span></button>
+  <button data-nav="profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0z"/></svg><span>Profil</span></button>
+</nav>
+
 
 <!-- QUIZ -->
 <section class="screen" id="s-quiz">
@@ -293,7 +367,7 @@ h3{margin:0 0 8px}
 </section>
 
 <!-- HISTOIRE -->
-<section class="screen" id="s-histoire">
+<section class="screen light" id="s-histoire">
   <div class="top"><button class="back" data-go="menu">←</button><h2>Histoire du club</h2><span class="pill">1925 → </span></div>
   <div class="wrap" style="margin-top:14px">
     <div class="tl" id="tl"></div>
@@ -516,6 +590,7 @@ function go(id){if(typeof MG!=="undefined"&&MG[cur]&&cur!==id&&MG[cur].leave)MG[
   document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id==="s-"+id));cur=id;
   if(id==="menu")refreshBest();if(id==="quiz")startQuiz();if(id==="histoire")renderTL();if(id==="rythme")readyRythme();if(id==="aventure")renderChaps();if(id==="capo")renderCapo();if(id==="vest")renderVest();if(id==="reglages")renderSet();
   if(typeof MG!=="undefined"&&MG[id]&&MG[id].enter)MG[id].enter();
+  if(id==="menu"&&typeof homeRender==="function")homeRender();if(id==="profil")profilRender();if(typeof navUpdate==="function")navUpdate(id);
   try{history.replaceState(null,"","#"+id)}catch(e){}
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){ac();go(b.dataset.go)}});
@@ -682,7 +757,6 @@ const TL=[
  ["2015","Coupe de la Confédération gagnée face aux Orlando Pirates (1-0 au retour à Sousse) : 9e titre continental. L'Étoile devient le seul club à avoir gagné toutes les compétitions africaines."],
  ["2025","Centenaire du club ! Un palmarès de 11 championnats et 10 Coupes de Tunisie, porté par la ferveur de toute une région."]
 ];
-function renderTL(){const box=$("#tl");if(box.children.length)return;TL.forEach(([y,t])=>{box.insertAdjacentHTML("beforeend",`<div class="ev card"><b>${y}</b><p>${t}</p></div>`)})}
 
 
 /* ============ L'AVENTURE DU SUPPORTER (course à travers l'histoire) ============ */
@@ -1778,7 +1852,7 @@ function snRender(){sn3Stop();const s=SN(),box=$("#saison-box");$("#saison-pill"
     $("#sn-n30").onclick=()=>{snSave(snNew(30));snRender()};$("#sn-n15").onclick=()=>{snSave(snNew(15));snRender()};return}
   const rank=snRank(s),me=s.tab[0],sorted=snSorted(s);let html=`<div class="card snhead"><div class="snlg">LIGUE 1 PRO · 2026-2027 · ${s.len} JOURNÉES</div><div class="snbar"><i style="width:${s.day/s.len*100}%"></i></div>
     <div class="snstats"><div><b>${rank}<sup>${rank===1?"er":"e"}</sup></b><small>Classement</small></div><div><b>${me.p}</b><small>Points</small></div><div><b>${me.bp-me.bc>0?"+":""}${me.bp-me.bc}</b><small>Diff.</small></div><div><span class="snform">${s.form.slice(-5).map(f=>`<i class="f${f}">${f}</i>`).join("")||"–"}</span><small>Forme</small></div></div></div>`;
-  if(s.done){sn3Stop();html+=`<div class="card" style="text-align:center"><div style="font-size:52px">${s.champ?"🏆":s.title?"🥇":"🎖️"}</div><h3>${s.champ?"Champions d'Afrique !":s.title?"Champions de Tunisie !":"Saison terminée"}</h3><p style="opacity:.85;line-height:1.5">${s.msg||""}</p><button class="btn" id="sn-new"><span class="ic">↻</span><span>Nouvelle saison</span></button></div>`}
+  if(s.done){sn3Stop();html+=`<div class="card ev" style="text-align:center;padding:0 0 16px"><div class="evph" style="--img:url(img/ph/${s.champ?"afrique2007":s.title?"champions":"equipe70"}.jpg)"><span class="ph"></span><i>Saison 2026-27</i></div><div style="font-size:52px">${s.champ?"🏆":s.title?"🥇":"🎖️"}</div><h3>${s.champ?"Champions d'Afrique !":s.title?"Champions de Tunisie !":"Saison terminée"}</h3><p style="opacity:.85;line-height:1.5">${s.msg||""}</p><button class="btn" id="sn-new"><span class="ic">↻</span><span>Nouvelle saison</span></button></div>`}
   else if(s.day<s.len){const{home,opp}=snMy(s),o=STEAMS[opp],k=SKINDS[s.day%SKINDS.length],L=[home?0:opp,home?opp:0];
     html+=`<div class="stage snst" id="saison-st"><div class="snvs"><div>${shieldHTML(L[0],1)}<span>${STEAMS[L[0]].n}</span></div><div class="snmid"><small>JOURNÉE ${s.day+1}</small><b>VS</b>${o.tag?`<em>${o.tag}</em>`:""}</div><div>${shieldHTML(L[1],1)}<span>${STEAMS[L[1]].n}</span></div></div>
       <div class="snplace">🏟️ ${STEAMS[L[0]].st} · ${STEAMS[L[0]].v} · ${home?"à domicile":"à l'extérieur"}</div></div>
@@ -2216,6 +2290,40 @@ function vgEnter(){vgIcons();vgLoad();vgRegen();const today=new Date().toISOStri
   clearInterval(VS.hudT);VS.hudT=setInterval(()=>{if(cur==="village")vgHud()},1000)}
 function vgLeave(){VS.auto=false;clearInterval(VS.hudT);vg3Stop();vgMusic(false);if(VS.mode!=="home"){VS.mode="home";VS.rival=null}vgSheet(false);if(VG)vgSave()}
 
+/* ============ ACCUEIL, NAVIGATION ET PROFIL (design Rouge & Blanc) ============ */
+const PH=n=>`url(img/ph/${n}.jpg)`;
+const ARCH=[["equipe1925","1925","Les fondateurs"],["capitaine","Archives","Le brassard"],["equipe70b","Archives","Le maillot à l'étoile"],["legende2","Archives","Une légende"],["equipe70","Archives","L'équipe"],["equipe90","Années 90","Le Rouge et Blanc"],["mondial2007","09-12-2007","Mondial des clubs"],["afrique2007","Afrique","Le sacre continental"],["handball","Omnisports","Le hand aussi"],["arabe","Coupe arabe","La coupe embrassée"]];
+const TLPH=["equipe1925","legende1","equipe70b","equipe90","trophee80","equipe70","equipe80","coupe","afrique2007","celebration","champions","stade"];
+function streakTick(){const d=new Date().toISOString().slice(0,10),s=store.get("ess_streak",{d:"",n:0});if(s.d!==d){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);s.n=s.d===y?s.n+1:1;s.d=d;store.set("ess_streak",s)}return s.n}
+function homeRender(){const streak=streakTick(),s=SN();$("#h-streak").textContent=streak;$("#best-w").textContent=fmtC(wallet());
+  const pills=[`<span class="pl fire">🔥 ${streak} j de série</span>`,`<span class="pl red">⭐ ${fmtC(wallet())} étoiles</span>`];
+  if(s&&s.day<s.len)pills.push(`<span class="pl">🏆 ${snRank(s)}<sup>${snRank(s)===1?"er":"e"}</sup> en Ligue 1</span>`);else pills.push(`<span class="pl soft">À jouer · Saison 2026-27</span>`);pills.push(`<span class="pl soft">📍 Sousse / Diaspora</span>`);$("#h-pills").innerHTML=pills.join("");
+  let m="";if(s&&s.day<s.len&&!s.done){const{home,opp}=snMy(s),o=STEAMS[opp],last=s.res[s.day-1]&&s.res[s.day-1].find(r=>r[0]===0||r[1]===0);
+    m=`<button class="mday" data-go="saison"><span class="mh"><span>MATCHDAY · ${home?"SOUSSE":o.v.toUpperCase()}</span><i>J${s.day+1}/${s.len}</i></span><span class="mb"><span class="mt">${shieldHTML(0)}<b>ÉSS</b></span><span class="mc"><b>${home?"DOMICILE":"EXTÉRIEUR"}</b><small>${o.tag||"Ligue 1 Pro"}</small></span><span class="mt r"><b>${o.s}</b>${shieldHTML(opp)}</span></span>${last?`<span class="mf">Dernier match : ${STEAMS[last[0]].s} ${last[2]}–${last[3]} ${STEAMS[last[1]].s}</span>`:""}</button>`}
+  else m=`<button class="mday" data-go="saison"><span class="mh"><span>MATCHDAY · SOUSSE</span><i>NOUVEAU</i></span><span class="mb"><span class="mt">${shieldHTML(0)}<b>ÉSS</b></span><span class="mc"><b>2026-27</b><small>Lance ta saison</small></span><span class="mt r"><b>L1</b><span class="shd"><i style="background:linear-gradient(90deg,#fff 50%,#f3d3d8 50%)"></i></span></span></span></button>`;$("#h-match").innerHTML=m;
+  const B=store.get("ess_best",{}),mini=[["peno","⚽","Tirs au but 3D","5 tirs et mort subite",B.peno],["quiz","❓","Quiz express","10 questions",store.get("ess_best_q",0)?store.get("ess_best_q",0)+"/10":null],["rythme","🥁","Tambour du Virage","Au rythme des chants",store.get("ess_best_r",0)||null],["cf","🎯","Coup franc","Vise les lucarnes",B.cf],["jongle","🦶","Jongles","Garde le ballon en l'air",B.jongle],["ambiance","📣","Ambiance stade","Chants et craquages",null]];
+  $("#h-mini").innerHTML=mini.map(([id,ic,t,d,r])=>`<button class="mcard" data-go="${id}"><span class="mi">${ic}</span><i class="badge ${r?"gold":"red"}">${r?"Record "+r:"À jouer"}</i><b>${t}</b><small>${d}</small></button>`).join("");
+  $("#h-arch").innerHTML=ARCH.map(([p,y,t])=>`<button class="atile" data-go="histoire" style="--img:${PH(p)}"><span class="ph"></span><span><i>${y}</i><b>${t}</b></span></button>`).join("")}
+const NAVS={menu:"menu",jeux:"jeux",saison:"live",snmatch:"live",histoire:"menu",profil:"profil"};
+function navUpdate(id){const nv=$("#bnav");if(!nv)return;const show=id in NAVS&&id!=="snmatch";nv.classList.toggle("on",show);document.body.classList.toggle("hasnav",show);
+  const k=id==="saison"&&SNTAB==="cl"&&navUpdate.cl?"classement":NAVS[id];nv.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("on",b.dataset.nav===k))}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-nav]");if(!b)return;ac();const k=b.dataset.nav;buzz(8);
+  if(k==="live"){navUpdate.cl=false;go("saison")}else if(k==="classement"){navUpdate.cl=true;SNTAB="cl";go("saison");setTimeout(()=>{const t=document.querySelector("#saison-box .sntabs");if(t)t.scrollIntoView({behavior:"smooth",block:"start"})},250)}else{navUpdate.cl=false;go(k)}});
+function profilRender(){const B=store.get("ess_best",{}),sk=JERSEYS.find(j=>j.id===SKIN().j)||JERSEYS[0],s=SN(),st=store.get("ess_streak",{n:1}).n,vg=store.get("ess_vil",null),ad=store.get("ess_adv",{});
+  const rows=[["⭐","Étoiles au vestiaire",fmtC(wallet())],["🔥","Jours de suite",st],["🥁","Record Tambour",store.get("ess_best_r",0)],["❓","Record Quiz",store.get("ess_best_q",0)+"/10"],["⚽","Record tirs au but",B.peno||"–"],["🦶","Record jongles",B.jongle||"–"],["🏆","Saison 2026-27",s?`${snRank(s)}e · ${s.tab[0].p} pts`:"Pas commencée"],["🏗️","Chantier du stade",vg?`Chantier ${(vg.v||0)+1}/4`:"Pas commencé"]];
+  $("#profil-box").innerHTML=`<div class="pcard"><div class="pav"><img id="pav-img" alt=""></div><div><b>Supporter de l'Étoile</b><span>Maillot : ${sk.n}</span><span class="pl red" style="margin-top:6px">🔥 ${st} j de série</span></div></div>
+    <div class="sec"><h4>Mes chiffres</h4></div><div class="card plist">${rows.map(([i,t,v],k)=>`<div class="${k===0?"me":""}"><span class="rk">${i}</span><b>${t}</b><em>${v}</em></div>`).join("")}</div>
+    <div class="grid"><button class="btn white small" data-go="vest">👕 Vestiaire</button><button class="btn white small" data-go="reglages">⚙️ Réglages</button></div><button class="btn small" data-go="histoire"><span class="ic">⭐</span><span>Histoire du club<span class="sub">Un siècle de gloire, en images</span></span></button>`;
+  const im=$("#pav-img");if(window.ESS_MASCOT)im.src=window.ESS_MASCOT;else im.parentNode.innerHTML="🔱"}
+// histoire : chaque époque illustrée par une photo des archives
+function renderTL(){const box=$("#tl");if(box.children.length)return;box.insertAdjacentHTML("beforeend",`<div class="tlhero" style="--img:${PH("champions")}"><span class="ph"></span><span><i>DEPUIS 1925</i><b>Un siècle de gloire</b><small>Hamra w Bidha · Sousse</small></span></div>`);
+  TL.forEach(([y,t],i)=>{box.insertAdjacentHTML("beforeend",`<div class="ev card"><div class="evph" style="--img:${PH(TLPH[i%TLPH.length])}"><span class="ph"></span><i>${y}</i></div><p>${t}</p></div>`)})}
+function jeuxRender(){const big=[["village","stade","🏗️ Nouveau · 3D","Le Chantier du Stade","Machine à 3 rouleaux et rénovation du Stade olympique"],["plateau","arabe","🎲 2 à 4 joueurs","Le Plateau du Sahel","Les villes du Sahel et leurs monuments en 3D"],["saison","celebration","🏆 Ligue 1 · 2026-27","Saison de l'Étoile","Les 16 vrais clubs, matchs en direct 3D"],["aventure","equipe1925","🗺️ 10 chapitres","L'Aventure du Supporter","Boss, maillots et un siècle d'histoire"],["capo","champions","🎤 Vrais chants","Capo du Virage","Mène la tribune, déclenche les tifos"]];
+  const stade=[["rythme","🥁","Tambour du Virage","Au rythme des chants"],["quiz","❓","Quiz de l'Étoile","10 questions"],["ambiance","📣","Ambiance stade","Chants et craquages"],["histoire","⭐","Histoire du club","Un siècle en images"]];
+  $("#jeux-list").innerHTML=`<div class="sec jsec"><h4>Les grands jeux</h4></div>`+big.map(([id,p,b,t,d])=>`<button class="gcard wide" data-go="${id}" style="--img:${PH(p)}"><span class="ph"></span><span class="gt"><i class="badge">${b}</i><b>${t}</b><span>${d}</span></span></button>`).join("")+
+    `<div class="sec jsec"><h4>Mini-jeux</h4></div><div class="mgrid">${GAMES.map(x=>`<button class="mcard" data-go="${x.id}"><span class="mi">${x.ic}</span><b>${x.t}</b><small>${x.d}</small></button>`).join("")}</div>`+
+    `<div class="sec jsec"><h4>Au stade</h4></div><div class="mgrid">${stade.map(([id,ic,t,d])=>`<button class="mcard" data-go="${id}"><span class="mi">${ic}</span><b>${t}</b><small>${d}</small></button>`).join("")}</div>`}
+
 /* ============ LE PLATEAU DU SAHEL (jeu de plateau) ============ */
 const PCOL=["#8b5a2b","#7ec8e3","#d94f9a","#f28c28","#e03030","#f2d21b","#2f9e44","#1f4fa8"];
 const BUSD="Le bus des supporters de l'Étoile. Plus tu possèdes de bus, plus le loyer monte.";
@@ -2335,7 +2443,7 @@ const GAMES=[
  {id:"depl",ic:"🚌",t:"Le Déplacement",d:"Organise le bus, puis chante à l'extérieur"}];
 (function buildGames(){
   mkScreen("jeux","Salle de jeux","menu",`<div class="wrap" style="margin-top:12px" id="jeux-list"></div>`);
-  $("#jeux-list").innerHTML=GAMES.map((x,i)=>`<button class="btn${i%2?" white":""}" data-go="${x.id}"><span class="ic">${x.ic}</span><span>${x.t}<span class="sub">${x.d}</span></span></button>`).join("");
+  jeuxRender();$("#s-jeux").classList.add("light");$("#s-saison")&&0;
   mkScreen("peno","Tirs au but","jeux",stageHTML("peno",'<div class="gmsg" id="peno-msg"></div>'));
   mkScreen("cf","Le Coup franc","jeux",stageHTML("cf",'<div class="gmsg" id="cf-msg"></div>'));
   mkScreen("jongle","Jongles","jeux",stageHTML("jongle"));
@@ -2344,9 +2452,10 @@ const GAMES=[
   mkScreen("puzzle","Puzzle Tifo","jeux",`<div class="wrap" style="margin-top:12px"><div id="puzzle-hud" style="display:none"></div><div id="puzzle-grid" class="pzg"></div><div class="grid"><button class="btn ghost small" id="puzzle-lvl">Facile</button><button class="btn ghost small" id="puzzle-next">🔀 Autre tifo</button></div></div><div class="gov" id="puzzle-ov" style="position:fixed"></div>`);
   mkScreen("duel","Quiz Duel","jeux",`<div class="duelw"><div class="dh" id="duel-p1" style="transform:rotate(180deg)"><div class="ds"></div><div class="dq"></div><div class="do"></div></div><div id="duel-round" class="dr"></div><div class="dh" id="duel-p0"><div class="ds"></div><div class="dq"></div><div class="do"></div></div><div class="gov" id="duel-ov"></div></div>`);
   mkScreen("depl","Le Déplacement","jeux",`<div class="wrap" style="margin-top:12px" id="depl-box"></div>`);
-  mkScreen("saison","Saison de l'Étoile","menu",`<div class="wrap" style="margin-top:12px" id="saison-box"></div>`);
+  mkScreen("saison","Saison de l'Étoile","menu",`<div class="wrap" style="margin-top:12px" id="saison-box"></div>`).classList.add("light");
+  mkScreen("profil","Profil","menu",`<div class="wrap" style="margin-top:12px" id="profil-box"></div>`).classList.add("light");
   mkScreen("snmatch","Match en direct","saison",`<div class="stage" id="snmatch-st"><div class="ghud" id="snmatch-hud"></div><div id="snm-tick" class="sntick"></div><div class="gov" id="snmatch-ov"></div></div><div class="snctl"><div class="snhype"><i id="snm-hype"></i><span>🔥 VIRAGE</span></div><button class="btn small" id="snm-cheer">📣 Pousser</button><button class="btn ghost small" id="snm-speed">⏩ x1</button></div>`);
-  mkScreen("village","Le Chantier du Stade","menu",`<div class="vgw"><div class="vghud"><span id="vg-coins"></span><span id="vg-spins"></span><span id="vg-sh" class="vgsh"></span></div><div class="stage vgst" id="village-st"><div class="vgname" id="vg-name"></div><div id="vg-msg" class="vgmsg"></div><div class="gov" id="village-ov"></div></div><div class="cabw"><div class="cab"><div class="cab-top"><i class="bulbs"></i><div class="mq"><span>★ JACKPOT DE L'ÉTOILE ★</span><b id="vg-jp">9 000</b></div><i class="bulbs r"></i></div><div class="cab-win"><canvas id="vg-reels"></canvas><i class="pl l"></i><i class="pl r"></i><div class="glass"></div><div id="vg-big" class="bigwin"></div></div><div class="cab-ctl"><div class="bets" id="vg-bets">${VBETS.map(b=>`<button data-bet="${b}">x${b}</button>`).join("")}</div><button class="spinbtn" id="vg-spin"><b>TOURNER</b><small id="vg-cost">1 tour</small></button><div class="cab-side"><button id="vg-auto">AUTO</button><button id="vg-pay">GAINS</button></div></div></div><div class="lever" id="vg-lever"><span class="base"></span><i></i><b></b></div></div><div class="vgrow"><button class="btn white small" id="vg-build">🏗️ Chantier</button><button class="btn ghost small" id="vg-album">🃏 Album</button><button class="btn ghost small" id="vg-mus">🎵</button></div><div class="vgsheet" id="vg-sheet"></div></div>`);
+  mkScreen("village","Le Chantier du Stade","menu",`<div class="vgw"><div class="vghud"><span id="vg-coins"></span><span id="vg-spins"></span><span id="vg-sh" class="vgsh"></span></div><div class="stage vgst" id="village-st"><div class="vgname" id="vg-name"></div><div id="vg-msg" class="vgmsg"></div><div class="gov" id="village-ov"></div></div><div class="cabw"><div class="cab"><div class="cab-top"><i class="bulbs"></i><div class="mq"><span>★ JACKPOT DE L'ÉTOILE ★</span><b id="vg-jp">9 000</b></div><i class="bulbs r"></i></div><div class="cab-win"><canvas id="vg-reels"></canvas><i class="payl l"></i><i class="payl r"></i><div class="glass"></div><div id="vg-big" class="bigwin"></div></div><div class="cab-ctl"><div class="bets" id="vg-bets">${VBETS.map(b=>`<button data-bet="${b}">x${b}</button>`).join("")}</div><button class="spinbtn" id="vg-spin"><b>TOURNER</b><small id="vg-cost">1 tour</small></button><div class="cab-side"><button id="vg-auto">AUTO</button><button id="vg-pay">GAINS</button></div></div></div><div class="lever" id="vg-lever"><span class="base"></span><i></i><b></b></div></div><div class="vgrow"><button class="btn white small" id="vg-build">🏗️ Chantier</button><button class="btn ghost small" id="vg-album">🃏 Album</button><button class="btn ghost small" id="vg-mus">🎵</button></div><div class="vgsheet" id="vg-sheet"></div></div>`);
   $("#snmatch-st").addEventListener("pointerdown",e=>{if(e.target.closest(".gov"))return;e.preventDefault();lvCheer()});$("#snm-cheer").onclick=lvCheer;
   $("#snm-speed").onclick=()=>{if(!LV)return;LV.speed=LV.speed===1?2:LV.speed===2?4:1;$("#snm-speed").textContent="⏩ x"+LV.speed};
   $("#village-st").addEventListener("pointerdown",e=>{if(e.target.closest(".gov"))return;e.preventDefault();vgTap(e)});$("#vg-spin").onclick=vgSpin;
@@ -2520,7 +2629,8 @@ function plCard(txt){const c=$("#pl-card");if(!c)return;c.innerHTML=`<div class=
 
 window.ESS_pause=()=>{if((cur==="peno"||cur==="cf")&&PK.run){PK.run=false;cancelAnimationFrame(PK.raf);const c=cur;gOver(c,"<h2>Pause</h2>",[["▶ Reprendre",()=>{gHide(c);PK.run=true;PK.last=performance.now();PK.raf=requestAnimationFrame(pkLoop)}]])}if(cur==="jongle"&&JG.run)jgEnd();if(cur==="gardien"&&GD.run)gdEnd();if(cur==="level")pauseAdv();if(cur==="capoplay"&&CAPO.run){stopCapo();capoOver("<h2>Pause</h2>",[["↻ Recommencer le chant",()=>startCapo(CAPO.song)],["Choisir un autre chant",()=>go("capo"),"ghost"]])}if(cur==="rythme"&&R.run){stopRythme(true);readyRythme()}if(cur==="ambiance")stopAmbiance();try{$("#player").pause()}catch(e){}};
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(cur==="level")pauseAdv();if(cur==="capoplay"&&CAPO.run)window.ESS_pause();if(cur==="rythme"&&R.run)stopRythme(true),readyRythme();if(cur==="ambiance")stopAmbiance()}});
-const h=(location.hash||"").slice(1);if(["quiz","rythme","ambiance","histoire","aventure","capo","vest","reglages","jeux","saison","plateau","peno","cf","jongle","gardien","tifo","puzzle","duel","depl"].includes(h))go(h);
+try{homeRender();navUpdate("menu")}catch(e){console.warn(e)}
+const h=(location.hash||"").slice(1);if(["profil","village","quiz","rythme","ambiance","histoire","aventure","capo","vest","reglages","jeux","saison","plateau","peno","cf","jongle","gardien","tifo","puzzle","duel","depl"].includes(h))go(h);
 </script>
 </body>
 </html>
