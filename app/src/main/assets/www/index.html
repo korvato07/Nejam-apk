@@ -104,6 +104,9 @@ input[type=range]{width:100%;accent-color:#d0102e;height:32px}
 .plps{display:flex;flex-wrap:wrap;gap:6px}.plp{font-size:12.5px;font-weight:800;padding:5px 9px;border-radius:999px;border:2px solid;background:rgba(0,0,0,.3);opacity:.75}.plp.on{opacity:1;background:rgba(255,255,255,.15)}.plp.out{text-decoration:line-through;opacity:.4}
 .pllog{font-size:13px;line-height:1.45;opacity:.85;min-height:56px}.plb{display:flex;flex-wrap:wrap;gap:8px}.plb .btn{flex:1 1 40%}
 h3{margin:0 0 8px}
+.plcard{position:absolute;left:50%;top:42%;width:64%;transform:translate(-50%,-50%) rotateY(90deg) scale(.6);opacity:0;transition:transform .45s cubic-bezier(.2,1.4,.4,1),opacity .3s;pointer-events:none;z-index:3;perspective:600px}
+.plcard.show{transform:translate(-50%,-50%) rotateY(0) scale(1);opacity:1}
+.plc-in{background:linear-gradient(160deg,#fffaf0,#f2e3c6);color:#5c0a18;border:4px solid #d0102e;border-radius:16px;padding:14px;text-align:center;font-weight:800;font-size:16px;line-height:1.35;box-shadow:0 14px 40px rgba(0,0,0,.55)}
 .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.45) 100%)}
 .atop{position:absolute;right:10px;top:54px;display:none;gap:8px}
 .atop button{border:0;border-radius:50%;width:42px;height:42px;font-size:18px;background:rgba(0,0,0,.4);border:2px solid rgba(255,255,255,.3);color:#fff}
@@ -1193,7 +1196,7 @@ function draw3D(dt){const gl=G3.gl,cv=G3.cv,T=C3.T,TL=themeLight(C3.key),asp=cv.
     if(B3){const dk=B3.dead?Math.min(1,(t-B3.dead)*1.5):0,bob=B3.dead?0:Math.abs(Math.sin(t*6))*.15;if(dk<1||t-B3.dead<3)drawMesh(G3.mesh.boss,M4.trs(B3.x+dk*2,bob-dk*.3,B3.z,0,1.5,-dk*1.45),B3.flash>0?[2.6,2.6,2.6,1]:[1,1,1,1])}}
   // ombres douces
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
-  const pz=capo?-4.4:P3.z,py0=capo?2:0,ss=1.15*(1-Math.min(P3.y,2.5)/4);drawMesh(G3.mesh.shadow,M4.trs(P3.x,.02+py0,pz,0,ss));
+  const pz=capo?-4.4:P3.z,py0=capo?2:(G3.mode==="plateau"?PLY:0),ss=1.15*(1-Math.min(P3.y,2.5)/4);drawMesh(G3.mesh.shadow,M4.trs(P3.x,.02+py0,pz,0,ss));
   if(!capo){for(const b of BALLS)drawMesh(G3.mesh.shadow,M4.trs(b.x,.02,b.z,0,.5));if(B3&&!B3.dead)drawMesh(G3.mesh.shadow,M4.trs(B3.x,.02,B3.z,0,2.6));
     for(const o of ADV.objs){if(o.k!=="o"||o.done)continue;const dx=o.x-P3.x;if(dx<-6||dx>60)continue;drawMesh(G3.mesh.shadow,M4.trs(o.x+.15,.015,laneZ(o.lane)+.1,0,o.t==="wall"?1.9:o.t==="bigball"?1.9:1.5),[1,1,1,.75])}}
   gl.depthMask(true);gl.disable(gl.BLEND);[W.a.p,W.a.n,W.a.c,W.a.an].forEach(a=>gl.disableVertexAttribArray(a));
@@ -1203,6 +1206,7 @@ function draw3D(dt){const gl=G3.gl,cv=G3.cv,T=C3.T,TL=themeLight(C3.key),asp=cv.
   if(tp.tb){gl.bindTexture(gl.TEXTURE_2D,G3.btex);gl.bindBuffer(gl.ARRAY_BUFFER,tp.tb);gl.vertexAttribPointer(Tp.a.p,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(Tp.a.uv,2,gl.FLOAT,false,20,12);for(let k=k0;k<=k1;k++){gl.uniform3fv(Tp.u.uOff,[k*40,0,0]);gl.drawArrays(gl.TRIANGLES,0,tp.tn)}}
   if(capo&&CAPO.tifoP>.01&&G3.tifos){if(!G3.tqb)G3.tqb=gl.createBuffer();gl.bindTexture(gl.TEXTURE_2D,G3.tifos[CAPO.tifoI%G3.tifos.length]);gl.bindBuffer(gl.ARRAY_BUFFER,G3.tqb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(tifoQuad()),gl.DYNAMIC_DRAW);
     gl.vertexAttribPointer(Tp.a.p,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(Tp.a.uv,2,gl.FLOAT,false,20,12);gl.uniform3fv(Tp.u.uOff,[0,0,0]);gl.uniform1f(Tp.u.uAmb,.75);gl.drawArrays(gl.TRIANGLES,0,6)}
+  if(G3.extraTex)G3.extraTex(Tp);
   gl.disableVertexAttribArray(Tp.a.p);gl.disableVertexAttribArray(Tp.a.uv);
   // mascotte
   if(!(ADV.inv>0&&Math.floor(t*14)%2)){const S=G3.S;gl.useProgram(S.p);gl.uniformMatrix4fv(S.u.uVP,false,VP);
@@ -1641,15 +1645,15 @@ const PSQ=[{k:"go",n:"Départ"},{k:"p",n:"Hergla",g:0,v:60},{k:"p",n:"Chott Meri
 const PCARDS=[["🏆 Victoire au derby ! Prime de match",+150],["🎟️ Abonnement de la saison payé",-80],["🔥 Amende pour un craquage non autorisé",-60],["🎤 Ton chant devient viral",+100],["🚌 Déplacement : avance jusqu'au Départ",0,"go"],["🧣 Vente d'écharpes réussie",+70],["🛑 Va au Contrôle du stade",0,"ctrl"],["🎌 Tifo réussi, les sponsors t'aiment",+120],["⛈️ Match reporté, billets perdus",-50],["⭐ Anniversaire du club : chaque joueur te donne 20",0,"bday"],["🥁 Nouveau tambour pour le virage",-40],["📺 Interview à la télé",+60]];
 const PTOK=["⭐","🥁","📣","🧣"],PTC=["#ffc94a","#ff5a6e","#5ac8ff","#7dff8a"];
 let PL=null;
-function plSetup(){const box=$("#plateau-set");const conf=store.get("ess_pl_conf",[1,2,0,0]);// 0 absent, 1 humain, 2 IA
+function plSetup(){pl3Stop();const box=$("#plateau-set");const conf=store.get("ess_pl_conf",[1,2,0,0]);// 0 absent, 1 humain, 2 IA
   const lab=["—","🙂 Humain","🤖 IA"];box.innerHTML=`<p style="margin:0;opacity:.85;line-height:1.5">Achète les lieux du Sahel, construis des tribunes et un virage, encaisse les loyers des supporters adverses. Le dernier joueur qui n'est pas ruiné gagne.</p>`+
     conf.map((c,i)=>`<div class="track"><span>${PTOK[i]} Joueur ${i+1}</span><button class="btn small${c?" white":""}" data-p="${i}">${lab[c]}</button></div>`).join("")+`<button class="btn" id="pl-go" style="margin-top:8px"><span class="ic">🎲</span><span>Commencer la partie</span></button>`;
   box.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const i=+b.dataset.p;conf[i]=(conf[i]+1)%3;if(i===0&&conf[0]===0)conf[0]=1;store.set("ess_pl_conf",conf);plSetup()});
   $("#pl-go").onclick=()=>{const ps=conf.map((c,i)=>c?{i,ai:c===2,m:1500,pos:0,out:false,skip:0,tok:PTOK[i],col:PTC[i]}:null).filter(Boolean);if(ps.length<2){SFX.bad();return}plNew(ps)};box.style.display="flex";$("#plateau-game").style.display="none"}
-function plNew(ps){PL={ps,own:PSQ.map(()=>null),lvl:PSQ.map(()=>0),turn:0,dice:[1,1],rolled:false,log:["La partie commence !"],moves:0,anim:null,card:null,dbl:0};$("#plateau-set").style.display="none";$("#plateau-game").style.display="flex";plSize();plUI();plAI()}
-function plSize(){PL&&(PL.S=fitCv($("#plateau-cv")));plDraw()}
+function plNew(ps){pl3Stop();PL={ps,own:PSQ.map(()=>null),lvl:PSQ.map(()=>0),turn:0,dice:[1,1],rolled:false,log:["La partie commence !"],moves:0,anim:null,card:null,dbl:0};$("#plateau-set").style.display="none";$("#plateau-game").style.display="flex";if(!pl3Start())plSize();plUI();plAI()}
+function plSize(){if(PL3.on){size3();return}PL&&(PL.S=fitCv($("#plateau-cv")));plDraw()}
 function plCell(i){const S=PL.S,n=7,c=Math.min(S.w,S.h)/n,ox=(S.w-c*n)/2,oy=(S.h-c*n)/2;let x,y;if(i<=6){x=6-i;y=6}else if(i<=12){x=0;y=6-(i-6)}else if(i<=18){x=i-12;y=0}else{x=6;y=i-18}return{x:ox+x*c,y:oy+y*c,c}}
-function plDraw(){if(!PL||!PL.S)return;const{g,w,h}=PL.S;g.clearRect(0,0,w,h);const c0=plCell(0).c;
+function plDraw(){if(PL3.on||!PL||!PL.S)return;const{g,w,h}=PL.S;g.clearRect(0,0,w,h);const c0=plCell(0).c;
   const inner=plCell(12);g.fillStyle="#1d0508";g.fillRect(inner.x+c0,inner.y+c0,c0*5,c0*5);g.fillStyle="rgba(208,16,46,.25)";starP(g,inner.x+c0*3.5,inner.y+c0*3.2,c0*1.6,c0*.65);g.fill();
   g.fillStyle="#fff";g.font=`900 ${c0*.36}px system-ui`;g.textAlign="center";g.fillText("PLATEAU DU SAHEL",inner.x+c0*3.5,inner.y+c0*1.35);
   // dés
@@ -1665,27 +1669,28 @@ function plDraw(){if(!PL||!PL.S)return;const{g,w,h}=PL.S;g.clearRect(0,0,w,h);co
 const plCur=()=>PL.ps[PL.turn];
 function plLog(t){PL.log.push(t);if(PL.log.length>40)PL.log.shift()}
 function plUI(){const p=plCur(),q=PSQ[p.pos];$("#plateau-pill").textContent=`${p.tok} ${p.m} DT`;
-  $("#pl-players").innerHTML=PL.ps.map(x=>`<span class="plp${x===p?" on":""}${x.out?" out":""}" style="border-color:${x.col}">${x.tok} ${x.ai?"IA":"J"+(x.i+1)} · ${x.out?"ruiné":x.m+" DT"}</span>`).join("");
+  $("#pl-players").innerHTML=`<button class="plp on" id="pl-mus" style="border-color:#fff">${PL3.mus?"🎵":"🔇"}</button>`+PL.ps.map(x=>`<span class="plp${x===p?" on":""}${x.out?" out":""}" style="border-color:${x.col}">${x.tok} ${x.ai?"IA":"J"+(x.i+1)} · ${x.out?"ruiné":x.m+" DT"}</span>`).join("");
   $("#pl-log").innerHTML=PL.log.slice(-3).map(t=>`<div>${t}</div>`).join("");
+  $("#pl-mus").onclick=()=>{PL3.mus=!PL3.mus;pl3Music(PL3.on);plUI()};
   const B=[];if(!p.ai&&!PL.anim){if(!PL.rolled)B.push(["🎲 Lancer les dés",plRoll]);else{if(q.k==="p"&&PL.own[p.pos]==null&&p.m>=q.v)B.push([`🏷️ Acheter ${q.v} DT`,plBuy]);if(plBuildable(p).length)B.push(["🏗️ Construire",plBuildMenu]);B.push(["➡️ Fin du tour",plEnd])}}
   const box=$("#pl-btns");box.innerHTML="";B.forEach(([t,f])=>{const b=document.createElement("button");b.className="btn small";b.textContent=t;b.onclick=f;box.appendChild(b)});plDraw()}
 function plRoll(){const p=plCur();if(PL.rolled||PL.anim)return;if(p.skip>0){p.skip--;plLog(`${p.tok} est retenu au contrôle du stade.`);PL.rolled=true;plUI();plAI();return}
   const d=[1+Math.random()*6|0,1+Math.random()*6|0];PL.dice=d;PL.card=null;const t=ac().currentTime;for(let i=0;i<4;i++)noiseHit(t+i*.06,{f:2500,q:1,dur:.04,vol:.25});
   const dbl=d[0]===d[1];PL.dbl=dbl?PL.dbl+1:0;if(PL.dbl>=3){plLog(`${p.tok} fait 3 doubles : direction le contrôle !`);p.pos=6;p.skip=1;PL.dbl=0;PL.rolled=true;plUI();plAI();return}
-  plMove(p,d[0]+d[1],()=>{PL.rolled=!dbl;if(dbl)plLog(`${p.tok} a fait un double, il rejoue !`);plLand(p);plUI();plAI()})}
-function plMove(p,n,cb){PL.anim={p,cur:p.pos,left:n};const step=()=>{const a=PL.anim;a.cur=(a.cur+1)%24;if(a.cur===0){p.m+=200;plLog(`${p.tok} passe par le Départ : +200 DT`);SFX.good()}tone(ac().currentTime,{f0:500+a.left*20,f1:500+a.left*20,dur:.05,vol:.12});a.left--;plDraw();
+  if(PL3.on)pl3Roll(d);PL.anim={p,cur:p.pos,left:0,wait:1};setTimeout(()=>plMove(p,d[0]+d[1],()=>{PL.rolled=!dbl;if(dbl)plLog(`${p.tok} a fait un double, il rejoue !`);plLand(p);plUI();plAI()}),PL3.on?1000:0)}
+function plMove(p,n,cb){PL.anim={p,cur:p.pos,left:n,t0:performance.now()};const step=()=>{const a=PL.anim;a.cur=(a.cur+1)%24;a.t0=performance.now();if(a.cur===0){p.m+=200;plLog(`${p.tok} passe par le Départ : +200 DT`);SFX.good();pl3Fx("go",0)}tone(ac().currentTime,{f0:500+a.left*20,f1:500+a.left*20,dur:.05,vol:.12});a.left--;plDraw();
   if(a.left>0)setTimeout(step,170);else{p.pos=a.cur;PL.anim=null;cb()}};setTimeout(step,170)}
 function plRent(i){const q=PSQ[i],o=PL.own[i],grp=PSQ.map((x,k)=>x.g===q.g&&x.k==="p"?k:-1).filter(k=>k>=0),full=grp.every(k=>PL.own[k]===o);const L=PL.lvl[i];return Math.round(q.v*.12*(L?[1,3,6,10,14][L]:full?2:1))}
 function plPay(p,amt,to){p.m-=amt;if(to)to.m+=amt;if(p.m<0){p.out=true;plLog(`💥 ${p.tok} est ruiné !`);PL.own.forEach((o,k)=>{if(o===p.i){PL.own[k]=null;PL.lvl[k]=0}});SFX.bad();plCheckEnd()}}
 function plLand(p){const q=PSQ[p.pos];
-  if(q.k==="p"){const o=PL.own[p.pos];if(o!=null&&o!==p.i){const ow=PL.ps.find(x=>x.i===o);if(!ow.out){const r=plRent(p.pos);plLog(`${p.tok} paie ${r} DT de loyer à ${ow.tok} (${q.n})`);plPay(p,r,ow);tone(ac().currentTime,{f0:400,f1:250,dur:.2,vol:.25})}}}
-  else if(q.k==="card"){const c=PCARDS[Math.random()*PCARDS.length|0];PL.card=c[0];plLog(`🃏 ${c[0]}`);if(c[2]==="go"){const d=(24-p.pos)%24;p.pos=0;p.m+=200;plLog(`+200 DT au Départ`)}else if(c[2]==="ctrl"){p.pos=6;p.skip=1}else if(c[2]==="bday"){PL.ps.forEach(x=>{if(x!==p&&!x.out){plPay(x,20,p)}})}else if(c[1]>0){p.m+=c[1];SFX.good()}else if(c[1]<0)plPay(p,-c[1])}
+  if(q.k==="p"){const o=PL.own[p.pos];if(o!=null&&o!==p.i){const ow=PL.ps.find(x=>x.i===o);if(!ow.out){const r=plRent(p.pos);plLog(`${p.tok} paie ${r} DT de loyer à ${ow.tok} (${q.n})`);plPay(p,r,ow);pl3Fx("rent",p.pos);tone(ac().currentTime,{f0:400,f1:250,dur:.2,vol:.25})}}}
+  else if(q.k==="card"){const c=PCARDS[Math.random()*PCARDS.length|0];PL.card=c[0];plLog(`🃏 ${c[0]}`);plCard(c[0]);if(c[2]==="go"){const d=(24-p.pos)%24;p.pos=0;p.m+=200;plLog(`+200 DT au Départ`)}else if(c[2]==="ctrl"){p.pos=6;p.skip=1}else if(c[2]==="bday"){PL.ps.forEach(x=>{if(x!==p&&!x.out){plPay(x,20,p)}})}else if(c[1]>0){p.m+=c[1];SFX.good()}else if(c[1]<0)plPay(p,-c[1])}
   else if(q.k==="tax"){plLog(`${p.tok} paie 100 DT de taxe billetterie`);plPay(p,100)}
   else if(q.k==="goctrl"){plLog(`👮 ${p.tok} part au contrôle du stade`);p.pos=6;p.skip=1}
   else if(q.k==="fan"){p.m+=50;plLog(`🎉 Fan zone : ${p.tok} gagne 50 DT`)}}
-function plBuy(){const p=plCur(),q=PSQ[p.pos];if(PL.own[p.pos]!=null||p.m<q.v)return;p.m-=q.v;PL.own[p.pos]=p.i;plLog(`${p.tok} achète ${q.n} pour ${q.v} DT`);SFX.good();plUI()}
+function plBuy(){const p=plCur(),q=PSQ[p.pos];if(PL.own[p.pos]!=null||p.m<q.v)return;p.m-=q.v;PL.own[p.pos]=p.i;plLog(`${p.tok} achète ${q.n} pour ${q.v} DT`);SFX.good();pl3Fx("buy",p.pos);plUI()}
 function plBuildable(p){return PSQ.map((q,k)=>{if(q.k!=="p"||PL.own[k]!==p.i||PL.lvl[k]>=4)return -1;const grp=PSQ.map((x,j)=>x.g===q.g&&x.k==="p"?j:-1).filter(j=>j>=0);return grp.every(j=>PL.own[j]===p.i)&&p.m>=Math.round(q.v*.5)?k:-1}).filter(k=>k>=0)}
-function plBuild(k){const p=plCur(),q=PSQ[k],c=Math.round(q.v*.5);if(p.m<c)return;p.m-=c;PL.lvl[k]++;plLog(`🏗️ ${p.tok} construit ${PL.lvl[k]===4?"un virage 🏟️":"une tribune"} à ${q.n} (${c} DT)`);tone(ac().currentTime,{f0:300,f1:600,dur:.2,vol:.25})}
+function plBuild(k){const p=plCur(),q=PSQ[k],c=Math.round(q.v*.5);if(p.m<c)return;p.m-=c;PL.lvl[k]++;pl3Fx(PL.lvl[k]===4?"virage":"buy",k);plLog(`🏗️ ${p.tok} construit ${PL.lvl[k]===4?"un virage 🏟️":"une tribune"} à ${q.n} (${c} DT)`);tone(ac().currentTime,{f0:300,f1:600,dur:.2,vol:.25})}
 function plBuildMenu(){const p=plCur(),L=plBuildable(p),box=$("#pl-btns");box.innerHTML="";L.forEach(k=>{const b=document.createElement("button");b.className="btn small ghost";b.textContent=`${PSQ[k].n} · ${Math.round(PSQ[k].v*.5)} DT`;b.onclick=()=>{plBuild(k);plUI()};box.appendChild(b)});
   const x=document.createElement("button");x.className="btn small";x.textContent="↩ Retour";x.onclick=plUI;box.appendChild(x)}
 function plEnd(){if(!PL.rolled||PL.anim)return;let n=PL.turn;do{n=(n+1)%PL.ps.length}while(PL.ps[n].out);PL.turn=n;PL.rolled=false;PL.dbl=0;PL.moves++;if(PL.moves>=PL.ps.length*30){plFinish();return}plUI();plAI()}
@@ -1719,7 +1724,7 @@ const GAMES=[
   mkScreen("duel","Quiz Duel","jeux",`<div class="duelw"><div class="dh" id="duel-p1" style="transform:rotate(180deg)"><div class="ds"></div><div class="dq"></div><div class="do"></div></div><div id="duel-round" class="dr"></div><div class="dh" id="duel-p0"><div class="ds"></div><div class="dq"></div><div class="do"></div></div><div class="gov" id="duel-ov"></div></div>`);
   mkScreen("depl","Le Déplacement","jeux",`<div class="wrap" style="margin-top:12px" id="depl-box"></div>`);
   mkScreen("saison","Saison de l'Étoile","menu",`<div class="wrap" style="margin-top:12px" id="saison-box"></div>`);
-  mkScreen("plateau","Plateau du Sahel","menu",`<div class="wrap" id="plateau-set" style="margin-top:12px"></div><div id="plateau-game" style="display:none;flex-direction:column;width:100%;max-width:480px;gap:8px;margin-top:10px"><div id="pl-players" class="plps"></div><div class="stage" id="plateau-st" style="min-height:0;aspect-ratio:1;flex:none;margin:0"><canvas id="plateau-cv"></canvas><div class="gov" id="plateau-ov"></div></div><div id="pl-log" class="pllog"></div><div id="pl-btns" class="plb"></div></div>`);
+  mkScreen("plateau","Plateau du Sahel","menu",`<div class="wrap" id="plateau-set" style="margin-top:12px"></div><div id="plateau-game" style="display:none;flex-direction:column;width:100%;max-width:480px;gap:8px;margin-top:10px"><div id="pl-players" class="plps"></div><div class="stage" id="plateau-st" style="min-height:0;aspect-ratio:.82;flex:none;margin:0"><canvas id="plateau-cv"></canvas><div class="vig"></div><div id="pl-card" class="plcard"></div><div class="gov" id="plateau-ov"></div></div><div id="pl-log" class="pllog"></div><div id="pl-btns" class="plb"></div></div>`);
   pkInput("peno");pkInput("cf");
   $("#jongle-st").addEventListener("pointerdown",e=>{e.preventDefault();jgTap(e)});$("#gardien-st").addEventListener("pointerdown",e=>{e.preventDefault();gdTap(e)});
   const tc=$("#tifo-st");tc.addEventListener("pointerdown",e=>{e.preventDefault();TM.down=true;tfPaint(e)});tc.addEventListener("pointermove",e=>{if(TM.down&&TM.tool==="brush")tfPaint(e)});addEventListener("pointerup",()=>TM.down=false);
@@ -1734,8 +1739,80 @@ Object.assign(MG,{
   gardien:{enter(){gdStart()},leave(){GD.run=false;cancelAnimationFrame(GD.raf);setCrowd(0)}},
   tifo:{enter(){setTimeout(tfStart,30)}},puzzle:{enter(){pzStart()}},duel:{enter(){duStart()}},depl:{enter(){dpStart()}},
   saison:{enter(){if(CH&&CH._res){const r=CH._res;chEnd(r)}snRender()}},
-  plateau:{enter(){if(PL&&!PL.over){setTimeout(()=>{plSize();plUI();plAI()},30)}else plSetup()}}
+  plateau:{enter(){if(PL&&!PL.over){setTimeout(()=>{if(!pl3Start())plSize();plUI();plAI()},30)}else plSetup()},leave(){pl3Stop()}}
 });
+
+/* ============ PLATEAU DU SAHEL EN 3D ============ */
+const PL3={on:false,raf:0,last:0,dice:null,hop:null,mus:true,songI:0};
+M4.eul=function(x,y,z,rx,ry,rz,s){const cx=Math.cos(rx),sx=Math.sin(rx),cy=Math.cos(ry),sy=Math.sin(ry),cz=Math.cos(rz),sz=Math.sin(rz);
+  const m=(a,b)=>[0,1,2].map(r=>[0,1,2].map(c=>a[r][0]*b[0][c]+a[r][1]*b[1][c]+a[r][2]*b[2][c]));
+  const R=m(m([[cy,0,sy],[0,1,0],[-sy,0,cy]],[[1,0,0],[0,cx,-sx],[0,sx,cx]]),[[cz,-sz,0],[sz,cz,0],[0,0,1]]);
+  return[R[0][0]*s,R[1][0]*s,R[2][0]*s,0,R[0][1]*s,R[1][1]*s,R[2][1]*s,0,R[0][2]*s,R[1][2]*s,R[2][2]*s,0,x,y,z,1]};
+const PLX=20,PLY=1.02;
+function pl3Cell(i){let gx,gy;if(i<=6){gx=6-i;gy=6}else if(i<=12){gx=0;gy=6-(i-6)}else if(i<=18){gx=i-12;gy=0}else{gx=6;gy=i-18}return[PLX+(gx-3)*2,(gy-3)*2,gx,gy]}
+function pl3Meshes(){if(G3.mesh.dice)return;
+  const d=new Geo();d.box(0,-.45,0,.9,.9,.9,hex("#fbfbf6"));const P={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};
+  const pc=hex("#c8102e"),pk=hex("#1d1d2a"),s=.24;
+  const face=(v,f)=>P[v].forEach(([a,b])=>{const c=v===1?pc:pk;if(f==="+y")d.box(a*s,.45,b*s,.15,.02,.15,c);else if(f==="-y")d.box(a*s,-.47,b*s,.15,.02,.15,c);else if(f==="+x")d.box(.46,a*s-.075,b*s,.02,.15,.15,c);else if(f==="-x")d.box(-.46,a*s-.075,b*s,.02,.15,.15,c);else if(f==="+z")d.box(a*s,b*s-.075,.46,.15,.15,.02,c);else d.box(a*s,b*s-.075,-.46,.15,.15,.02,c)});
+  face(1,"+y");face(6,"-y");face(2,"+x");face(5,"-x");face(3,"+z");face(4,"-z");G3.mesh.dice=g3buf(d);
+  const t=new Geo();t.prism(0,0,0,.42,.16,14,WHITE);t.prism(0,.16,0,.3,.12,14,WHITE,0,0,.2);t.prism(0,.28,0,.17,.55,12,WHITE,0,0,.11);t.sphere(0,.98,0,.24,WHITE,10,8);t.star(0,1.38,0,.2,.08,.05,hex("#ffc94a"));G3.mesh.pawn=g3buf(t);
+  const fl=new Geo();fl.prism(0,0,0,.04,1.3,6,hex("#dddddd"));for(let i=0;i<5;i++){const a=i/5,b=(i+1)/5;fl.quad([a*.7,1.3,0],[b*.7,1.3,0],[b*.7,.88,0],[a*.7,.88,0],WHITE,2,a+.1,[0,0,1])}G3.mesh.flag=g3buf(fl);
+  const st=new Geo();for(let r=0;r<3;r++)st.box(0,r*.13,-r*.14,.55,.13,.16,hex(r%2?"#d0102e":"#f4f4f4"));G3.mesh.stand=g3buf(st);
+  const vg=new Geo();vg.box(0,0,0,1.3,.5,.9,hex("#d0102e"));vg.box(0,.5,0,1.3,.08,.9,hex("#f4f4f4"));vg.star(0,.95,0,.28,.11,.06,hex("#ffc94a"));vg.prism(-.55,.5,.35,.03,.7,6,hex("#ddd"));vg.prism(.55,.5,.35,.03,.7,6,hex("#ddd"));G3.mesh.virage=g3buf(vg);
+  const tb=new Geo();tb.box(0,0,0,15.2,.85,15.2,hex("#3a1a12"));tb.box(0,.85,0,14.8,.15,14.8,hex("#8f0a1f"));for(const x of[-6.8,6.8])for(const z of[-6.8,6.8])tb.box(x,-1.2,z,.6,1.2,.6,hex("#2a120c"));G3.mesh.table=g3buf(tb)}
+function pl3BoardTex(){const S=2048,c=document.createElement("canvas");c.width=c.height=S;const g=c.getContext("2d"),T=S/7;
+  const bg=g.createRadialGradient(S/2,S/2,100,S/2,S/2,S*.7);bg.addColorStop(0,"#a0102a");bg.addColorStop(1,"#3a0610");g.fillStyle=bg;g.fillRect(0,0,S,S);
+  g.save();g.globalAlpha=.16;g.fillStyle="#fff";starP(g,S/2,S/2+40,560,225);g.fill();g.restore();
+  g.fillStyle="#fff";g.textAlign="center";g.font="900 96px system-ui,sans-serif";g.fillText("PLATEAU DU SAHEL",S/2,T+150);g.font="700 46px system-ui,sans-serif";g.fillStyle="#ffc94a";g.fillText("Hamra w Bidha · depuis 1925",S/2,T+215);
+  PSQ.forEach((q,i)=>{const[,,gx,gy]=pl3Cell(i),x=gx*T,y=gy*T;const lg=g.createLinearGradient(x,y,x,y+T);lg.addColorStop(0,"#fffaf0");lg.addColorStop(1,"#efe3cc");g.fillStyle=lg;g.fillRect(x+4,y+4,T-8,T-8);
+    g.strokeStyle="#5c0a18";g.lineWidth=4;g.strokeRect(x+4,y+4,T-8,T-8);g.fillStyle="#1d1d2a";g.textAlign="center";
+    const ic={go:"🏁",card:"🃏",ctrl:"🛑",tax:"💸",fan:"🎉",goctrl:"👮"}[q.k];
+    if(q.k==="p"){g.fillStyle=PCOL[q.g];g.fillRect(x+6,y+6,T-12,T*.24);g.fillStyle="#1d1d2a";g.font=`800 ${T*.13}px system-ui,sans-serif`;const w=q.n.split(" ");let l1=w[0],l2=w.slice(1).join(" ");if(l2.length>12)l2=l2.slice(0,11)+"…";
+      g.fillText(l1.slice(0,12),x+T/2,y+T*.5);if(l2)g.fillText(l2,x+T/2,y+T*.66);g.fillStyle="#8f0a1f";g.font=`900 ${T*.13}px system-ui,sans-serif`;g.fillText(q.v+" DT",x+T/2,y+T*.88)}
+    else{g.font=`${T*.36}px system-ui,sans-serif`;g.fillText(ic,x+T/2,y+T*.55);g.font=`800 ${T*.11}px system-ui,sans-serif`;const w=q.n.split(" ");g.fillText(w[0],x+T/2,y+T*.76);if(w[1])g.fillText(w.slice(1).join(" "),x+T/2,y+T*.89)}});
+  return g3tex(c)}
+function pl3Start(){if(!G3.ok)return false;const st=$("#plateau-st");st.insertBefore(G3.cv,st.firstChild);G3.cv.style.display="block";$("#plateau-cv").style.display="none";G3.on=true;G3.mode="plateau";
+  C3={c:CHAPS[0],key:"pitch",T:TH3.pitch,L:1e9,sp:0};Object.assign(P3,{x:PLX,y:0,z:-.9,lane:0,ph:0,sq:[1,1],kick:0,lean:0});ADV.objs=[];B3=null;PARTS=[];BALLS=[];Object.assign(ADV,{t:0,fire:0,inv:0,shake:0});
+  g3init();pl3Meshes();mascotTex();tpl3("pitch");if(!G3.boardTex)G3.boardTex=pl3BoardTex();size3();G3.extra=pl3Draw;G3.extraTex=pl3Tex;G3.cam={e:[PLX,19,14.5],t:[PLX,0,.6],f:56};PL3.ce=null;
+  PL3.on=true;PL3.last=performance.now();cancelAnimationFrame(PL3.raf);PL3.raf=requestAnimationFrame(pl3Loop);pl3Music(true);return true}
+function pl3Stop(){PL3.on=false;cancelAnimationFrame(PL3.raf);pl3Music(false);if(G3.ok&&G3.cv.parentNode&&G3.cv.parentNode.id==="plateau-st"){G3.cv.style.display="none";$("#advwrap").insertBefore(G3.cv,$("#acv").nextSibling);G3.on=false;G3.mode="run";G3.cam=null;G3.extra=null;G3.extraTex=null}$("#plateau-cv").style.display="block"}
+// musique : les chants de l'Étoile en boucle, l'un après l'autre
+function pl3Music(on){const a=$("#bgm");if(!on||!PL3.mus){try{a.pause();a.onended=null;a.loop=true}catch(e){}seqStop();if(A.ctx)setCrowd(0);return}ac();setCrowd(.12);
+  const L=(window.ESS_PLAYLIST||[]).map(p=>p.file);if(L.length){const play=()=>{a.loop=false;a.src="audio/"+L[PL3.songI%L.length];a.volume=Math.min(1,.42*SET.mus);a.play().catch(()=>{})};a.onended=()=>{PL3.songI++;play()};play()}
+  else{seqStop();Seq.drums=true;Seq.chant=CHANTS[PL3.songI%CHANTS.length];Seq.chantVol=.32;seqStart(Seq.chant.bpm)}}
+function pl3Tok(p,k){const[cx,cz]=pl3Cell(p.pos),o=[[-.45,-.45],[.45,-.45],[-.45,.45],[.45,.45]][k];return[cx+o[0],PLY,cz+o[1]]}
+function pl3Loop(now){if(!PL3.on)return;const dt=Math.min(.05,(now-PL3.last)/1000);PL3.last=now;ADV.t+=dt;P3.ph+=dt*4;
+  // caméra : vue d'ensemble, elle se rapproche du pion qui avance
+  let tg=[PLX,0,.9],e=[PLX,15,11.4];const a=PL&&PL.anim;if(a){const k=PL.ps.indexOf(a.p),[cx,cz]=pl3Cell(a.cur);tg=[PLX+(cx-PLX)*.55,0,.6+(cz-.6)*.55];e=[tg[0],10.5,tg[2]+8]}
+  else if(PL3.dice&&PL3.dice.t<1.2){tg=[PLX,0,1.8];e=[PLX,9.5,9]}
+  const kk=1-Math.exp(-dt*3);PL3.ce=PL3.ce?lerp3(PL3.ce,e,kk):e;PL3.ct=PL3.ct?lerp3(PL3.ct,tg,kk):tg;G3.cam={e:[PL3.ce[0]+Math.sin(ADV.t*.2)*.6,PL3.ce[1],PL3.ce[2]],t:PL3.ct,f:56};
+  if(PL3.dice)PL3.dice.t+=dt;
+  for(const p of PARTS){p.vy-=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.life-=p.dec*dt;p.size=Math.max(.02,p.size+p.grow*dt)}PARTS=PARTS.filter(p=>p.life>0);ADV.shake=Math.max(0,ADV.shake-dt);
+  try{draw3D(dt)}catch(e){console.warn(e)}PL3.raf=requestAnimationFrame(pl3Loop)}
+function pl3Roll(v){PL3.dice={t:0,v,sp:[[Math.random()*8+6,Math.random()*6+4,Math.random()*8+6],[Math.random()*8+6,Math.random()*6+4,Math.random()*8+6]],ry:[Math.random()*6.28,Math.random()*6.28]}}
+const DFACE={1:[0,0],6:[Math.PI,0],2:[0,Math.PI/2],5:[0,-Math.PI/2],3:[-Math.PI/2,0],4:[Math.PI/2,0]};
+function pl3Draw(){if(!PL)return;const t=ADV.t;drawMesh(G3.mesh.table,M4.trs(PLX,0,0,0,1));
+  // dés
+  const D=PL3.dice;PL.dice.forEach((v,k)=>{let x=PLX-.8+k*1.6,z=2.5,y=PLY+.45,rx=DFACE[v][0],rz=DFACE[v][1],ry=D?D.ry[k]:k*.6;
+    if(D&&D.t<1){const e=Math.min(1,D.t/.95),r=Math.pow(1-e,2.2);rx+=D.sp[k][0]*r;ry+=D.sp[k][1]*r;rz+=D.sp[k][2]*r;x+=(1-e)*(k?3.5:-3.5);z+=(1-e)*2.5;y+=Math.abs(Math.sin(e*Math.PI*2.6))*(1-e)*2.2}
+    drawMesh(G3.mesh.dice,M4.eul(x,y,z,rx,ry,rz,1))});
+  // propriétés : drapeaux et constructions
+  PSQ.forEach((q,i)=>{if(q.k!=="p")return;const o=PL.own[i];if(o==null)return;const[cx,cz,gx,gy]=pl3Cell(i),pl=PL.ps.find(p=>p.i===o);if(!pl)return;const col=hex(pl.col);
+    const ox=gx===0?-.75:gx===6?.75:.62,oz=gy===0?-.75:gy===6?.75:-.62;drawMesh(G3.mesh.flag,M4.trs(cx+ox,PLY,cz+oz,0,1),col);
+    const L=PL.lvl[i];if(L===4)drawMesh(G3.mesh.virage,M4.trs(cx,PLY,cz-(gy===6?.25:gy===0?-.25:0),0,.8));else for(let j=0;j<L;j++)drawMesh(G3.mesh.stand,M4.trs(cx-.45+j*.45,PLY,cz+.25,0,.75))});
+  // pions
+  PL.ps.forEach((p,k)=>{if(p.out)return;let pos=pl3Tok(p,k);const a=PL.anim;if(a&&a.p===p){const prev={pos:(a.cur+23)%24},from=pl3Tok(prev,k),to=pl3Tok({pos:a.cur},k),e=Math.min(1,(performance.now()-(a.t0||0))/150);
+      pos=[from[0]+(to[0]-from[0])*e,PLY+Math.sin(e*Math.PI)*.9,from[2]+(to[2]-from[2])*e]}
+    const isCur=PL.ps[PL.turn]===p&&!PL.over,bob=isCur&&!a?Math.abs(Math.sin(t*3))*.12:0;drawMesh(G3.mesh.pawn,M4.trs(pos[0],pos[1]+bob,pos[2],t*(isCur?1.2:.2),1.05),hex(p.col))})}
+function pl3Tex(Tp){const gl=G3.gl;if(!G3.boardQ){G3.boardQ=gl.createBuffer();const y=PLY+.012,x0=PLX-7,x1=PLX+7,z0=-7,z1=7;gl.bindBuffer(gl.ARRAY_BUFFER,G3.boardQ);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([x0,y,z0,0,0,x1,y,z0,1,0,x1,y,z1,1,1,x0,y,z0,0,0,x1,y,z1,1,1,x0,y,z1,0,1]),gl.STATIC_DRAW)}
+  gl.bindTexture(gl.TEXTURE_2D,G3.boardTex);gl.bindBuffer(gl.ARRAY_BUFFER,G3.boardQ);gl.vertexAttribPointer(Tp.a.p,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(Tp.a.uv,2,gl.FLOAT,false,20,12);gl.uniform3fv(Tp.u.uOff,[0,0,0]);gl.uniform1f(Tp.u.uAmb,.82);gl.drawArrays(gl.TRIANGLES,0,6)}
+function pl3Fx(kind,i){if(!PL3.on)return;const[cx,cz]=pl3Cell(i);
+  if(kind==="buy"){partAdd(cx,PLY+.4,cz,40,{sp:3,up:1.6,c:[1,.85,.3,1],size:.13,dec:1,g:6,add:true});SFX.claps(A.ctx.currentTime,.6)}
+  else if(kind==="virage"){for(let k=0;k<3;k++)partAdd(cx,PLY+.6,cz,30,{sp:1.2,vy:5,c:[1,.4,.15,1],size:.22,dec:1.3,g:2,add:true});partAdd(cx,PLY+1,cz,8,{sp:.5,vy:1.5,c:[.85,.12,.15,.35],size:1.6,grow:1.2,dec:.5,g:-.3});SFX.roar()}
+  else if(kind==="rent"){partAdd(cx,PLY+.6,cz,24,{sp:2.5,c:[1,.3,.3,1],size:.12,dec:1.4,g:5,add:true})}
+  else if(kind==="go"){partAdd(cx,PLY+.5,cz,50,{sp:3,up:1.8,c:[1,1,1,1],size:.12,dec:1,g:6,add:true})}}
+function plCard(txt){const c=$("#pl-card");if(!c)return;c.innerHTML=`<div class="plc-in"><div style="font-size:12px;letter-spacing:2px;opacity:.75">CARTE VIRAGE</div><div style="font-size:30px">${txt.split(" ")[0]}</div><div>${txt.split(" ").slice(1).join(" ")}</div></div>`;c.classList.remove("show");void c.offsetWidth;c.classList.add("show");clearTimeout(c._t);c._t=setTimeout(()=>c.classList.remove("show"),2600)}
 
 window.ESS_pause=()=>{if((cur==="peno"||cur==="cf")&&PK.run){PK.run=false;cancelAnimationFrame(PK.raf);const c=cur;gOver(c,"<h2>Pause</h2>",[["▶ Reprendre",()=>{gHide(c);PK.run=true;PK.last=performance.now();PK.raf=requestAnimationFrame(pkLoop)}]])}if(cur==="jongle"&&JG.run)jgEnd();if(cur==="gardien"&&GD.run)gdEnd();if(cur==="level")pauseAdv();if(cur==="capoplay"&&CAPO.run){stopCapo();capoOver("<h2>Pause</h2>",[["↻ Recommencer le chant",()=>startCapo(CAPO.song)],["Choisir un autre chant",()=>go("capo"),"ghost"]])}if(cur==="rythme"&&R.run){stopRythme(true);readyRythme()}if(cur==="ambiance")stopAmbiance();try{$("#player").pause()}catch(e){}};
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(cur==="level")pauseAdv();if(cur==="capoplay"&&CAPO.run)window.ESS_pause();if(cur==="rythme"&&R.run)stopRythme(true),readyRythme();if(cur==="ambiance")stopAmbiance()}});
